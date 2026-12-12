@@ -1,6 +1,6 @@
-# Adaptive growth assessment
+# Testly
 
-A computer-adaptive test (math or reading & language) in one HTML file, `index.html`.
+An adaptive growth assessment: a computer-adaptive test (math or reading & language) in one HTML file, `index.html`.
 
 - Scores use a Rasch model on a RIT-style scale (RIT = 200 + 10 × logit), with a live estimate, a ±SEM range and a path line in the corner.
 - Each next question targets the current estimate and rotates through goal areas.

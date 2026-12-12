@@ -561,7 +561,7 @@ const GUIDE={
 235–250: grades 9–11 (rhetoric, nuanced inference, advanced vocabulary, modifiers, agreement)
 250–285: advanced high school and college (complex argument, subtle tone, sophisticated diction, parallelism and style)`
 };
-let S=null,aiState='checking',aiDown='',fails=0,backoff=0;const reqs=new Set();
+let S=null,aiState='checking',inClaude=false,aiDown='',fails=0,backoff=0;const reqs=new Set();
 function aiPrompt(specs){
   const sj=SUBJ[st.subj],rd=st.subj==='read';
   const recent=[...new Set(st.resp.slice(-14).map(r=>r.skill).concat(st.pool.map(p=>p.skill)).filter(Boolean))].slice(-16);
@@ -675,7 +675,7 @@ function paintSrc(){
   const n=$('#srcNote');if(!n)return;
   n.classList.remove('warn');
   if(aiState==='checking')n.textContent='Checking whether AI questions are available…';
-  else if(!S){n.textContent='AI questions aren\'t available here, so the built-in set will be used.';n.classList.add('warn')}
+  else if(!S){n.textContent=inClaude?'This Claude window didn\'t give Testly access to AI. Reload the page, or open its link on claude.ai in a browser. Until then the built-in set is used.':'AI questions only work when Testly is opened from its Claude artifact link. Here the built-in set is used.';n.classList.add('warn')}
   else if(aiDown){n.textContent=aiDown;n.classList.add('warn')}
   else n.textContent=$('#srcAI').checked?'Claude writes each question for your current level. You may be asked to allow this once.':'Uses a built-in generator for math and a fixed passage set for reading.';
   if(st.phase==='test')paintMeta();
@@ -910,7 +910,7 @@ const gro=new ResizeObserver(()=>{
 function demo(){gauge($('#demoG'),{th:212,se:4,med:216,glab:'Gr 5 typical',gshort:'G5',start:216})}
 
 /* ---------- AI availability ---------- */
-const aiP=(async()=>{try{const u=window.claude&&window.claude.use;S=u?(await window.claude.use('sample'))||null:null}catch(_){S=null}aiState=S?'ready':'off';paintSrc();return S})();
+const aiP=(async()=>{try{const u=window.claude&&window.claude.use;inClaude=!!u;S=u?(await window.claude.use('sample'))||null:null}catch(_){S=null}aiState=S?'ready':'off';paintSrc();return S})();
 
 /* ---------- boot / restore ---------- */
 function boot(data){

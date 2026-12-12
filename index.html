@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adaptive growth assessment</title>
+<meta name="claude:search" content="A computer-adaptive achievement test in mathematics or reading and language, with questions written by AI to match the test-taker's level as they go. A live RIT-style score bar in the corner shows the current estimate and its confidence range after every answer. It ends with a score report showing goal-area breakdowns, the path of the estimate and an item-by-item review. Similar to adaptive growth benchmark tests used in schools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e7ecf8);--mute:light-dark(#4f5c7b,#a3afcc);--line:light-dark(#d9dfec,#22305c);--soft:light-dark(#f3f5fa,#0d1a3c);--card:light-dark(#ffffff,#0a1532);--band:light-dark(#0b1f4b,#0d2257);--acc:light-dark(#e0115f,#ff4f8b);--accs:light-dark(#fde7ef,#3a0f24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+
+/* header */
+claude-header{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px max(16px,4vw);background:var(--band);color:#fff;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.brand svg{flex:none}
+.hsp{flex:1}
+#hstat{font-size:14px;color:#c9d3ec;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;min-height:40px;padding:0 14px;font-weight:500;font-size:14px}
+.hbtn:hover{background:rgba(255,255,255,.1)}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s ease}
+
+/* start */
+.hero{background:var(--band);color:#fff;padding-block:clamp(28px,5vw,64px) clamp(36px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.01em}
+.lede{font-size:18px;color:#d3dbf0;max-width:34em;margin:18px 0 26px}
+.how{display:grid;gap:14px;margin:0;padding:0;list-style:none;max-width:34em}
+.how li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;color:#d3dbf0}
+.how b{color:#fff;display:block}
+.how svg{margin-top:2px}
+.demo{margin-top:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px;max-width:34em}
+.demo .dl{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#c9d3ec}
+.demo .dl b{color:#fff;font:700 22px/1 "Red Hat Display",sans-serif}
+#demoG{width:100%;height:78px;display:block;--soft:rgba(255,255,255,.08);--line:rgba(255,255,255,.25);--mute:#b9c4e0;--ink:#fff;--bg:#0b1f4b}
+.setup{background:var(--card);color:var(--ink);border-radius:16px;padding:clamp(20px,3vw,32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.setup h2{font-size:24px;margin-bottom:4px}
+.setup .sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+fieldset{border:0;margin:0 0 20px;padding:0}
+legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:block;border:1.5px solid var(--line);border-radius:12px;padding:14px 14px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.tile input{position:absolute;opacity:0;pointer-events:none}
+.tile b{display:block;font:700 18px/1.15 "Red Hat Display",sans-serif}
+.tile span{display:block;font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}
+.tile:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.tile:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{flex:1 1 0;position:relative;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;padding:6px 10px;cursor:pointer;font-weight:500;font-size:15px;border-inline-start:1px solid var(--line)}
+.seg label:first-child{border-inline-start:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:-3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.srcnote{font-size:13px;color:var(--mute);margin-top:8px;min-height:1.4em}
+.srcnote.warn{color:var(--acc)}
+.go{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 18px/1 "Red Hat Display",sans-serif;margin-top:4px}
+.go:hover{filter:brightness(1.07)}
+.go:disabled{opacity:.6;cursor:wait}
+.fine{font-size:13px;color:var(--mute);margin:12px 0 0}
+
+.info{padding-block:clamp(32px,5vw,64px)}
+.info .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.info h3{font-size:20px;margin-bottom:8px}
+.info p{margin:0;color:var(--mute)}
+.areas{display:grid;gap:6px;margin-top:10px;font-size:15px}
+.areas div{display:flex;gap:8px;align-items:baseline}
+.areas div::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--acc);transform:translateY(-1px)}
+
+/* test */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:clamp(20px,3vw,36px);align-items:start;padding-block:clamp(18px,3vw,32px) 48px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:420px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:16px clamp(18px,3vw,28px);border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.qmeta b{color:var(--ink);font:700 16px/1 "Red Hat Display",sans-serif}
+.chip{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:500;font-size:13px}
+.qsrc{margin-inline-start:auto;font-size:13px}
+.qbody{flex:1;display:grid;gap:clamp(18px,3vw,32px);padding:clamp(18px,3vw,28px)}
+.qbody.hasp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.psg{background:var(--soft);border-radius:12px;padding:18px 20px;font-size:17px;line-height:1.7;white-space:pre-line;max-height:62vh;overflow:auto;align-self:start}
+.psg h4{margin:0 0 8px;font:700 13px/1 "Red Hat Text",sans-serif;color:var(--mute)}
+.stem{font-size:clamp(18px,2.1vw,21px);line-height:1.5;margin:0 0 20px;white-space:pre-line;font-weight:500;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:start;width:100%;min-height:54px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;line-height:1.4;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--mute)}
+.opt .k{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);font:700 14px/1 "Red Hat Display",sans-serif;color:var(--mute)}
+.opt[aria-checked=true]{border-color:var(--ink);background:var(--soft)}
+.opt[aria-checked=true] .k{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt span:last-child{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.qfoot{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:14px clamp(18px,3vw,28px);border-top:1px solid var(--line)}
+.qfoot .hint{font-size:13px;color:var(--mute)}
+.next{min-height:48px;min-width:132px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:700 17px/1 "Red Hat Display",sans-serif;padding:0 22px}
+.next:disabled{opacity:.35;cursor:not-allowed}
+.load{position:absolute;inset:0;background:var(--card);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;z-index:2}
+.load p{margin:0;color:var(--mute);max-width:26em}
+.load b{font:700 19px/1.2 "Red Hat Display",sans-serif}
+.bar{width:180px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.bar::after{content:"";position:absolute;inset:0;width:40%;background:var(--acc);border-radius:2px;animation:sl 1.1s ease-in-out infinite}
+@keyframes sl{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.qcard.fade .qbody{animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* RIT rail */
+.rail{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;display:grid;gap:4px}
+.rl{font-size:13px;font-weight:700;color:var(--mute)}
+.rn{display:flex;align-items:baseline;gap:8px}
+#rv{font:800 52px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#rs{font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
+#rd{font-size:14px;min-height:1.5em;font-variant-numeric:tabular-nums}
+#rd.up{color:var(--ink)}#rd.dn{color:var(--acc)}
+#gauge{width:100%;height:330px;display:block;margin:6px 0 2px;overflow:visible}
+.mv{transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-origin:0 0;transform-box:view-box}
+.rsub{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+#spark{width:100%;height:54px;display:block;overflow:visible}
+.rnote{font-size:13px;color:var(--mute);line-height:1.45;margin-top:4px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,12,32,.55);display:grid;place-items:center;padding:16px;z-index:20}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mbox h3{font-size:22px;margin-bottom:8px}
+.mbox p{margin:0 0 20px;color:var(--mute)}
+.mrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn2{min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.btn2.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* results */
+.rhero{background:var(--band);color:#fff;padding-block:clamp(28px,4vw,56px)}
+.rhero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.rmeta{font-size:15px;color:#c9d3ec}
+.score{display:flex;align-items:baseline;gap:14px;margin:10px 0 6px;flex-wrap:wrap}
+.score b{font:800 clamp(72px,11vw,120px)/.9 "Red Hat Display",sans-serif;letter-spacing:-.03em}
+.score span{font:700 22px/1.1 "Red Hat Display",sans-serif;color:#c9d3ec}
+.rrange{font-size:18px;color:#fff;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.rsum{color:#d3dbf0;margin:0;max-width:32em}
+.rg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px}
+.rg .t{font-size:14px;color:#c9d3ec;margin-bottom:4px}
+#finG{width:100%;height:80px;display:block;overflow:visible;--soft:rgba(255,255,255,.08);--line:rgba(255,255,255,.25);--mute:#b9c4e0;--ink:#fff;--bg:#0b1f4b}
+.ract{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.ract button{min-height:46px;padding:0 18px;border-radius:10px;font-weight:700;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff}
+.ract button.pri{background:var(--acc);border-color:var(--acc)}
+.sec{padding-block:clamp(28px,4vw,48px)}
+.sec+.sec{border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(24px,3vw,30px);margin-bottom:6px}
+.sec .cap{color:var(--mute);margin:0 0 18px;font-size:15px}
+#traj{width:100%;height:280px;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sr{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sr .sn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.sr .sn b{font:700 17px/1.2 "Red Hat Display",sans-serif}
+.sr .sn span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sr .sn em{font-style:normal;font-weight:700;color:var(--ink)}
+.sr .sn em.hi{color:var(--ink)}.sr .sn em.lo{color:var(--acc)}
+.strk{position:relative;height:14px;background:var(--soft);border-radius:7px}
+.strk i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:7px;opacity:.85}
+.strk u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc);text-decoration:none}
+.gr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;padding:3px 0;font-variant-numeric:tabular-nums}
+.gr .gt{position:relative;height:12px}
+.gr .gt i{position:absolute;inset-block:0;left:0;background:var(--line);border-radius:0 6px 6px 0}
+.gr .gt u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--acc);text-decoration:none}
+.gr.me{font-weight:700}.gr.me .gt i{background:var(--ink)}
+.gr b{text-align:end;font-weight:500}
+.glab{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.glab span:nth-child(2){position:relative;height:1.4em}
+.glab em{position:absolute;transform:translateX(-50%);font-style:normal;color:var(--acc);font-weight:700;white-space:nowrap}
+.rev{display:grid;gap:8px}
+details.ri{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+details.ri summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:52px}
+details.ri summary::-webkit-details-marker{display:none}
+.ri .n{font:700 16px/1 "Red Hat Display",sans-serif;color:var(--mute)}
+.ri .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri .s small{display:block;color:var(--mute);font-size:13px}
+.mk{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.mk.ok{background:var(--soft);color:var(--ink)}
+.mk.no{background:var(--accs);color:var(--acc)}
+.rb{padding:4px 16px 16px;display:grid;gap:12px}
+.rb .psg{max-height:none;font-size:15px}
+.rb .stem{font-size:17px;margin:0}
+.rb ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.rb li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.rb li.c{border-color:var(--ink);font-weight:700}
+.rb li.w{border-color:var(--acc);color:var(--acc)}
+.rb li i{font-style:normal;font-size:12px;font-weight:700;margin-inline-start:auto;white-space:nowrap}
+.rb .ex{margin:0;color:var(--mute);font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+
+@media (max-width:980px){
+  .tgrid{grid-template-columns:minmax(0,1fr)}
+  .rail{order:-1;position:sticky;top:0;z-index:3;grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:10px 14px;border-radius:0 0 14px 14px;margin-inline:calc(-1 * max(16px,4vw));border-inline:0;border-top:0}
+  .rl{grid-column:1}.rn{grid-column:1}#rd{grid-column:1;font-size:13px}
+  #rv{font-size:40px}
+  #gauge{grid-column:2;grid-row:1/span 3;height:76px;margin:0;align-self:center}
+  .rsub,#spark,.rnote{display:none}
+  .tgrid{padding-top:0}
+}
+@media (max-width:820px){
+  .hero .wrap,.rhero .wrap,.two,.info .wrap{grid-template-columns:minmax(0,1fr)}
+  .qbody.hasp{grid-template-columns:minmax(0,1fr)}
+  .psg{max-height:none}
+}
+@media (max-width:520px){
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .qfoot .hint{display:none}
+  .next{flex:1}
+  .brand .bt{display:none}
+  .gr,.glab{grid-template-columns:5.2em minmax(0,1fr) 2.4em}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<claude-header>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="10" y="2" width="6" height="22" rx="3" fill="rgba(255,255,255,.25)"/><rect x="10" y="9" width="6" height="8" rx="3" fill="#ff4f8b"/><path d="M18 13l6-4v8z" fill="#fff"/></svg><span class="bt">Adaptive growth assessment</span></div>
+  <div class="hsp"></div>
+  <span id="hstat"></span>
+  <button class="hbtn" id="endBtn" type="button" hidden>End test</button>
+</claude-header>
+<div class="prog" id="prog" hidden><i id="progI"></i></div>
+
+<main>
+<!-- START -->
+<section id="start">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Adaptive growth assessment</h1>
+        <p class="lede">Each question is written for you, at the level the test thinks you're at. Answer one and the next gets harder or easier. Your RIT score updates live in the corner, so you can watch it settle.</p>
+        <ul class="how">
+          <li><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="rgba(255,255,255,.1)"/><path d="M11 18l4 4 8-9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Answer at your own pace</b>The test is untimed. You can't go back or skip, so give each question your best answer.</div></li>
+          <li><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="rgba(255,255,255,.1)"/><path d="M17 9v16M11 15l6-6 6 6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Questions adapt to you</b>A correct answer raises the estimate and brings a harder question. A miss lowers it.</div></li>
+          <li><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="rgba(255,255,255,.1)"/><rect x="14" y="8" width="6" height="18" rx="3" fill="rgba(255,255,255,.35)"/><rect x="14" y="13" width="6" height="7" rx="3" fill="#ff4f8b"/></svg><div><b>The range narrows</b>The pink band is the uncertainty. It starts wide and tightens to about ±3 points by the end.</div></li>
+        </ul>
+        <div class="demo" aria-label="Example RIT bar">
+          <div class="dl"><span>Example RIT bar after 24 questions</span><span><b>212</b> ±4</span></div>
+          <svg id="demoG" role="img" aria-label="Example: estimate 212, range 208 to 216"></svg>
+        </div>
+      </div>
+
+      <form class="setup" id="setup" autocomplete="off">
+        <h2>Set up your test</h2>
+        <p class="sub">Choose a subject and your grade. Your grade only sets the starting point; the questions follow how you do.</p>
+        <fieldset>
+          <legend>Subject</legend>
+          <div class="tiles">
+            <label class="tile"><input type="radio" name="subj" id="subjMath" value="math" checked><b>Mathematics</b><span>Operations &amp; algebra, number sense, measurement &amp; data, geometry</span></label>
+            <label class="tile"><input type="radio" name="subj" id="subjRead" value="read"><b>Reading &amp; language</b><span>Literary and informational passages, vocabulary, grammar &amp; usage</span></label>
+          </div>
+        </fieldset>
+        <div class="row2">
+          <fieldset>
+            <legend><label for="grade">Grade</label></legend>
+            <select id="grade">
+              <option value="0">Kindergarten</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5" selected>Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend>Length</legend>
+            <div class="seg">
+              <label><input type="radio" name="len" id="len20" value="20">20</label>
+              <label><input type="radio" name="len" id="len30" value="30">30</label>
+              <label><input type="radio" name="len" id="len40" value="40" checked>40</label>
+            </div>
+          </fieldset>
+        </div>
+        <fieldset>
+          <legend>Questions</legend>
+          <div class="seg">
+            <label><input type="radio" name="src" id="srcAI" value="ai" checked>Written by AI</label>
+            <label><input type="radio" name="src" id="srcBank" value="bank">Built-in set</label>
+          </div>
+          <div class="srcnote" id="srcNote">Checking whether AI questions are available…</div>
+        </fieldset>
+        <button class="go" id="goBtn" type="submit">Begin test</button>
+        <p class="fine">About 40 to 60 minutes for 40 questions. Scores use a RIT-style Rasch scale; typical grade scores are approximate and for orientation only.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="wrap">
+      <div>
+        <h3>What a RIT score is</h3>
+        <p>An equal-interval scale, roughly 140 to 290, where a 10-point gap means the same thing anywhere on it. Scores rise with learning, which is why one scale covers kindergarten through high school.</p>
+      </div>
+      <div>
+        <h3>Mathematics goal areas</h3>
+        <div class="areas"><div>Operations &amp; algebraic thinking</div><div>Number &amp; operations</div><div>Measurement &amp; data</div><div>Geometry</div></div>
+      </div>
+      <div>
+        <h3>Reading &amp; language goal areas</h3>
+        <div class="areas"><div>Literary text</div><div>Informational text</div><div>Vocabulary</div><div>Language &amp; grammar</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="test" hidden>
+  <div class="wrap tgrid">
+    <div class="qcard" id="qcard">
+      <div class="qmeta"><b id="qnum">Question 1</b><span class="chip" id="qstrand"></span><span class="qsrc" id="qsrc"></span></div>
+      <div class="qbody" id="qbody"></div>
+      <div class="qfoot"><span class="hint">Pick an answer, then Next. Keys 1–4 and Enter also work.</span><button class="next" id="nextBtn" type="button" disabled>Next</button></div>
+      <div class="load" id="load"><div class="bar"></div><b id="loadT">Preparing your first questions</b><p id="loadP">Questions are written to match your starting level.</p></div>
+    </div>
+    <aside class="rail" aria-live="polite">
+      <div class="rl">RIT estimate</div>
+      <div class="rn"><span id="rv">—</span><span id="rs"></span></div>
+      <div id="rd">Starting point</div>
+      <svg id="gauge" role="img" aria-label="RIT bar"></svg>
+      <div class="rsub"><span>Your path so far</span><span id="rcount"></span></div>
+      <svg id="spark" aria-hidden="true"></svg>
+      <div class="rnote">Dashed line: approximate typical score for your grade. Pink band: the range your true score most likely falls in.</div>
+    </aside>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="done" hidden>
+  <div class="rhero">
+    <div class="wrap">
+      <div>
+        <div class="rmeta" id="rMeta"></div>
+        <div class="score"><b id="rScore">—</b><span>RIT</span></div>
+        <p class="rrange" id="rRange"></p>
+        <p class="rsum" id="rSum"></p>
+        <div class="ract">
+          <button type="button" class="pri" id="againBtn">Take another test</button>
+          <button type="button" id="retakeBtn">Retake with same settings</button>
+          <button type="button" id="copyBtn">Copy summary</button>
+        </div>
+      </div>
+      <div class="rg">
+        <div class="t">Final estimate with its range</div>
+        <svg id="finG" role="img" aria-label="Final RIT bar"></svg>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="sec">
+      <h2>How your estimate moved</h2>
+      <p class="cap" id="trajCap">The pink line is your RIT estimate after each answer, inside its range. Each dot is a question's difficulty: filled for correct, open for missed.</p>
+      <div class="scroll"><svg id="traj" role="img" aria-label="RIT estimate over the test"></svg></div>
+    </div>
+    <div class="sec two">
+      <div>
+        <h2>Goal areas</h2>
+        <p class="cap">Estimated range in each area. The pink tick is your overall score. Fewer questions per area means wider ranges.</p>
+        <div id="strands"></div>
+      </div>
+      <div>
+        <h2>Compared with typical scores</h2>
+        <p class="cap">Approximate typical mid-year scores by grade, for orientation only. The pink line is your score.</p>
+        <div class="glab"><span></span><span id="glabYou"></span><span></span></div>
+        <div id="grades"></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Question review</h2>
+      <p class="cap" id="revCap">Open any question to see your answer, the correct answer and why.</p>
+      <div class="rev" id="review"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
+  <div class="mbox">
+    <h3 id="mT">End the test now?</h3>
+    <p id="mP"></p>
+    <div class="mrow"><button class="btn2" id="mNo" type="button">Keep going</button><button class="btn2 pri" id="mYes" type="button">End test</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LO=130,HI=290,PSD=18;
+
+const SUBJ={
+  math:{name:'Mathematics',strands:['Operations & algebraic thinking','Number & operations','Measurement & data','Geometry'],med:[148,167,182,196,207,216,221,226,230,233,235,236,237]},
+  read:{name:'Reading & language',strands:['Literary text','Informational text','Vocabulary','Language & grammar'],med:[147,164,178,190,199,206,211,214,217,219,220,221,221]}
+};
+const GL=['K','1','2','3','4','5','6','7','8','9','10','11','12'];
+const gname=g=>g?'grade '+GL[g]:'kindergarten';
+
+/* ---------- scoring: Rasch model on the RIT scale, grid EAP ---------- */
+function est(rs,mu,sd=PSD){
+  const T=[],L=[];let mx=-Infinity;
+  for(let t=90;t<=330;t+=.5){
+    let l=-((t-mu)**2)/(2*sd*sd);
+    for(const r of rs){const p=1/(1+Math.exp(-(t-r.b)/10));l+=Math.log(r.ok?p:1-p)}
+    T.push(t);L.push(l);if(l>mx)mx=l;
+  }
+  let s=0,m=0;const W=L.map(l=>Math.exp(l-mx));
+  W.forEach((w,i)=>{s+=w;m+=w*T[i]});m/=s;
+  let v=0;W.forEach((w,i)=>{v+=w*(T[i]-m)**2});
+  return {th:m,se:Math.sqrt(v/s)};
+}
+
+/* ---------- formatting helpers ---------- */
+const fmt=x=>{x=Math.round(x*100)/100;return (x<0?'−':'')+Math.abs(x).toLocaleString('en-US',{maximumFractionDigits:2})};
+const neg=n=>n<0?'−'+(-n):String(n);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?neg(n):(n<0?'−':'')+Math.abs(n)+'/'+d};
+const sup=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+const money=x=>'$'+(Number.isInteger(x)?x:x.toFixed(2));
+const hr=x=>((x-1)%12+12)%12+1;
+const clock=m=>`${hr(Math.floor(m/60))}:${String(m%60).padStart(2,'0')}`;
+function mk(a,w,f=fmt){
+  const A=typeof a==='number'?f(a):a,out=[A];
+  for(const x of w){const s=typeof x==='number'?f(x):x;if(!out.includes(s))out.push(s);if(out.length===4)break}
+  let k=1;while(out.length<4&&typeof a==='number'&&k<50){for(const v of [a+k,a-k]){const s=f(v);if(out.length<4&&(v>=0||a<0)&&!out.includes(s))out.push(s)}k++}
+  const m=typeof a==='string'&&out.length<4&&a.match(/^([^\d−]*)(−?)([\d,]+(?:\.\d+)?)(.*)$/);
+  if(m){const base=(m[2]?-1:1)*parseFloat(m[3].replace(/,/g,'')),dp=(m[3].split('.')[1]||'').length;k=1;while(out.length<4&&k<50){const st2=dp?0.1:1;for(const v of [base+k*st2,base-k*st2]){if(v<0&&base>=0)continue;const s=m[1]+(v<0?'−':'')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})+m[4];if(out.length<4&&!out.includes(s))out.push(s)}k++}}
+  return out;
+}
+const P2=(b,c)=>`x²${b?` ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}x`:''}${c?` ${c<0?'−':'+'} ${Math.abs(c)}`:''}`;
+const rz=()=>pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[7,24,25]];
+const PL=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* ---------- built-in math generator: families by strand and RIT band ---------- */
+const F=[
+ ['oa',140,163,()=>{const a=R(1,5),b=R(1,4),n=pick(['shells','stickers','apples','blocks']);return [`Sam has ${a} ${n}. He gets ${b} more. How many ${n} does Sam have now?`,mk(a+b,[a+b+1,Math.abs(a-b),a+b-1]),`${a} + ${b} = ${a+b}.`,'Addition within 10']}],
+ ['oa',158,182,()=>{const a=R(4,9),t=R(a+4,20);return [`${a} + ☐ = ${t}\nWhat number goes in the box?`,mk(t-a,[t+a,t-a+1,t-a-1]),`${t} − ${a} = ${t-a}, so ${a} + ${t-a} = ${t}.`,'Missing addend']}],
+ ['oa',178,200,()=>{const n=R(3,6),m=R(3,9);return [`There are ${n} boxes. Each box holds ${m} crayons. How many crayons are there in all?`,mk(n*m,[n+m,n*m+m,n*m-n]),`${n} groups of ${m} is ${n} × ${m} = ${n*m}.`,'Multiplication as equal groups']}],
+ ['oa',195,214,()=>{const f=R(3,9),g=R(4,12);return [`☐ × ${f} = ${f*g}\nWhat number goes in the box?`,mk(g,[g+1,g-1,f*g-f]),`${f*g} ÷ ${f} = ${g}.`,'Missing factor']}],
+ ['oa',210,228,()=>{const a=R(2,9),b=R(2,6),c=R(2,6),d=R(1,a);return [`What is the value of this expression?\n${a} + ${b} × ${c} − ${d}`,mk(a+b*c-d,[(a+b)*c-d,a+b*(c-d),a+b*c+d]),`Multiply first: ${b} × ${c} = ${b*c}. Then ${a} + ${b*c} − ${d} = ${a+b*c-d}.`,'Order of operations']}],
+ ['oa',224,242,()=>{const x=R(2,12),a=R(2,7),b=R(1,20),s=Math.random()<.5,r=s?a*x+b:a*x-b;let w1=s?(r+b)/a:(r-b)/a;if(!Number.isInteger(w1))w1=x-1;return [`Solve for x.\n${a}x ${s?'+':'−'} ${b} = ${neg(r)}`,mk(x,[w1,a*x,x+1,x+2]),`${s?'Subtract':'Add'} ${b} on both sides: ${a}x = ${a*x}. Divide by ${a}: x = ${x}.`,'Two-step equations']}],
+ ['oa',238,256,()=>{const p=R(1,7);let q=R(1,7);if(p===q)q=p%7+1;return [`Which expression is equivalent to (x + ${p})(x − ${q})?`,mk(P2(p-q,-p*q),[P2(0,-p*q),P2(p+q,-p*q),P2(p-q,p*q)]),`Multiply: x² − ${q}x + ${p}x − ${p*q} = ${P2(p-q,-p*q)}.`,'Multiplying binomials']}],
+ ['oa',252,282,()=>{let a,b;do{a=rz();b=rz()}while(a===b||a===-b);const pr=(u,v)=>{const[s,t]=[u,v].sort((m,n)=>m-n);return `x = ${neg(s)} or x = ${neg(t)}`};return [`What are the solutions of ${P2(-(a+b),a*b)} = 0?`,mk(pr(a,b),[pr(-a,-b),pr(a,-b),pr(-a,b)]),`It factors as (x ${a<0?'+':'−'} ${Math.abs(a)})(x ${b<0?'+':'−'} ${Math.abs(b)}) = 0.`,'Solving quadratics by factoring']}],
+ ['no',140,162,()=>{const s=new Set();while(s.size<4)s.add(R(1,20));const a=[...s],m=Math.max(...a);return ['Which number is the greatest?',mk(m,a.filter(x=>x!==m)),`${m} is more than each of the other numbers.`,'Comparing numbers']}],
+ ['no',158,182,()=>{const d=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3),n=d[0]*100+d[1]*10+d[2],i=R(0,1),g=d[i],v=g*(i?10:100);return [`What is the value of the digit ${g} in ${n}?`,mk(v,[g,i?g*100:g*10,g*1000]),`The ${g} is in the ${i?'tens':'hundreds'} place, so it is worth ${v}.`,'Place value']}],
+ ['no',178,200,()=>{if(Math.random()<.5){const a=10*R(1,6)+R(5,9),b=10*R(1,2)+R(5,9);return [`${a} + ${b} = ?`,mk(a+b,[a+b-10,a+b+10,a+b+1]),`Add the ones (${a%10} + ${b%10} = ${a%10+b%10}), regroup 10 ones as a ten, then add the tens: ${a+b}.`,'Two-digit addition with regrouping']}const a=10*R(4,9)+R(0,4),b=10*R(1,3)+R(5,9),w=(Math.floor(a/10)-Math.floor(b/10))*10+Math.abs(a%10-b%10);return [`${a} − ${b} = ?`,mk(a-b,[w,a-b+10,a-b-1]),`Regroup a ten as 10 ones, then subtract: ${a} − ${b} = ${a-b}.`,'Two-digit subtraction with regrouping']}],
+ ['no',195,212,()=>{if(Math.random()<.5){const D=[2,3,4,5,6,8,10,12],m=new Map();while(m.size<4){const d=pick(D),n=R(1,d-1),k=(n/d).toFixed(4);if(![...m.keys()].includes(k))m.set(k,`${n}/${d}`)}const best=[...m.entries()].sort((x,y)=>y[0]-x[0])[0][1];return ['Which fraction is the greatest?',mk(best,[...m.values()].filter(v=>v!==best)),`Compare by converting to a common denominator or to decimals; ${best} is the largest.`,'Comparing fractions']}const a=R(12,99),b=R(3,9);return [`${a} × ${b} = ?`,mk(a*b,[a*b-b,a*b+10,(a%10)*b+Math.floor(a/10)*b]),`${Math.floor(a/10)*10} × ${b} = ${Math.floor(a/10)*10*b} and ${a%10} × ${b} = ${(a%10)*b}; together ${a*b}.`,'Multi-digit multiplication']}],
+ ['no',208,222,()=>{if(Math.random()<.5){const d=R(5,12),a=R(1,d-2),b=R(1,d-1-a);return [`What is ${a}/${d} + ${b}/${d}?`,mk(fr(a+b,d),[`${a+b}/${2*d}`,`${a+b+1}/${d}`,`${a+b}/${d+1}`,`${Math.abs(a-b)||1}/${d}`]),`Same denominators: add the numerators. ${a} + ${b} = ${a+b}, so ${fr(a+b,d)}.`,'Adding fractions, like denominators']}const a=R(11,89)/10+R(1,9),b=R(11,99)/100+R(1,5);return [`${fmt(a)} + ${fmt(b)} = ?`,mk(a+b,[a+b+.9,Math.round((a+b)*10)/10+1,a+b-1]),`Line up the decimal points, then add: ${fmt(a+b)}.`,'Adding decimals']}],
+ ['no',218,234,()=>{if(Math.random()<.5){const p=pick([10,15,20,25,30,35,40,45,60,75]),n=pick([20,40,60,80,120,160,200]),a=p*n/100;return [`What is ${p}% of ${n}?`,mk(a,[n-p,p*n/10,a+n/10]),`${p}% of ${n} = ${p/100} × ${n} = ${fmt(a)}.`,'Percent of a number']}const D=[2,3,4,5,6,8,10];let b=pick(D),d=pick(D);if(b===d)d=b===2?3:2;const a=R(1,b-1),c=R(1,d-1);return [`What is ${a}/${b} + ${c}/${d}?`,mk(fr(a*d+c*b,b*d),[`${a+c}/${b+d}`,`${a+c}/${b*d}`,fr(a*d+c*b+b,b*d),fr(a*d+c*b,b*d+1)]),`Use a common denominator of ${b*d}: ${a*d}/${b*d} + ${c*b}/${b*d} = ${fr(a*d+c*b,b*d)}.`,'Adding fractions, unlike denominators']}],
+ ['no',228,246,()=>{if(Math.random()<.5){const a=-R(2,15);let b=-R(2,15);if(b===a)b=a-3;return [`What is ${neg(a)} − (${neg(b)})?`,mk(a-b,[a+b,-(a-b),-a-b]),`Subtracting a negative is adding its opposite: ${neg(a)} + ${-b} = ${neg(a-b)}.`,'Subtracting integers']}let a,b,c,d;do{b=R(2,9);a=R(1,b-1);d=R(2,9);c=R(1,d-1)}while(c===d||a*d===b*c||a*c===b*d);return [`What is ${a}/${b} ÷ ${c}/${d}?`,mk(fr(a*d,b*c),[fr(a*c,b*d),fr(b*c,a*d),fr(a,b*c),fr(a*d+1,b*c)]),`Multiply by the reciprocal: ${a}/${b} × ${d}/${c} = ${fr(a*d,b*c)}.`,'Dividing fractions']}],
+ ['no',240,266,()=>{if(Math.random()<.5){const a=R(2,5),b=R(2,4),c=R(2,6);return [`Which expression is equivalent to (x${sup(a)})${sup(b)} · x${sup(c)}?`,mk(`x${sup(a*b+c)}`,[`x${sup(a+b+c)}`,`x${sup(a*b*c)}`,`x${sup((a+b)*c)}`,`x${sup(a*b+c+1)}`,`x${sup(a*b+c-1)}`,`x${sup(a+b*c)}`]),`A power of a power multiplies exponents (${a} × ${b} = ${a*b}); multiplying like bases adds them: ${a*b} + ${c} = ${a*b+c}.`,'Exponent rules']}const o=pick([20,25,40,60,80]),p=pick([10,15,20,25,30,40,50,75]),nw=o*(1+p/100);return [`A price rises from ${money(o)} to ${money(nw)}. What is the percent increase?`,mk(`${p}%`,[`${fmt(nw-o)}%`,`${fmt((nw-o)/nw*100)}%`,`${100+p}%`,`${p+5}%`]),`The increase is ${money(nw-o)}. ${fmt(nw-o)} ÷ ${o} = ${p/100}, or ${p}%.`,'Percent change']}],
+ ['md',140,168,()=>{const h=R(1,10),k=R(1,2);return [`What time is it ${PL(k,'hour')} after ${h}:00?`,mk(`${hr(h+k)}:00`,[`${hr(h-k)}:00`,`${h}:30`,`${hr(h+k+1)}:00`]),`Count forward ${k} from ${h}: ${hr(h+k)}:00.`,'Telling time']}],
+ ['md',165,192,()=>{const q=R(0,2),d=R(1,4),n=R(0,3),p=R(0,4),t=25*q+10*d+5*n+p,parts=[[q,'quarter'],[d,'dime'],[n,'nickel'],[p,'penny']].filter(x=>x[0]).map(([c,w])=>c===1?`1 ${w}`:`${c} ${w==='penny'?'pennies':w+'s'}`);const list=parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts.at(-1):parts[0];return [`Jo has ${list}. How much money does Jo have?`,mk(`${t}¢`,[`${q+d+n+p}¢`,`${t+5}¢`,`${t+10}¢`,`${Math.max(1,t-10)}¢`]),`Quarters are 25¢, dimes 10¢, nickels 5¢, pennies 1¢. Together: ${t}¢.`,'Counting coins']}],
+ ['md',188,208,()=>{const s=60*R(1,8)+pick([0,15,20,30,45,50]),dh=R(0,1),dm=pick([15,20,25,35,40,50]),e=s+60*dh+dm;return [`A movie starts at ${clock(s)} p.m. and lasts ${dh?'1 hour ':''}${dm} minutes. At what time does it end?`,mk(`${clock(e)} p.m.`,[`${clock(e+60)} p.m.`,`${clock(e-20)} p.m.`,`${clock(e+30)} p.m.`]),`Add ${dh?'1 hour, then ':''}${dm} minutes to ${clock(s)}: ${clock(e)} p.m.`,'Elapsed time']}],
+ ['md',204,222,()=>{if(Math.random()<.5){let v,m;for(;;){m=R(6,20);const k=R(4,5);v=Array.from({length:k-1},()=>R(m-6,m+6));const last=m*k-v.reduce((x,y)=>x+y,0);if(last>=1&&last<=m+12){v.push(last);break}}const srt=v.slice().sort((a,b)=>a-b),med=v.length%2?srt[(v.length-1)/2]:(srt[v.length/2-1]+srt[v.length/2])/2;return [`What is the mean (average) of these numbers?\n${v.join(', ')}`,mk(m,[med,Math.max(...v)-Math.min(...v),m+1,m-1]),`Add them (${v.reduce((x,y)=>x+y,0)}) and divide by ${v.length}: ${m}.`,'Mean of a data set']}const l=R(4,15),w=R(2,l-1);return [`A rectangle is ${l} cm long and ${w} cm wide. What is its perimeter?`,mk(`${2*(l+w)} cm`,[`${l*w} cm`,`${l+w} cm`,`${2*l+w} cm`,`${2*(l+w)+2} cm`]),`Perimeter = 2 × (${l} + ${w}) = ${2*(l+w)} cm.`,'Perimeter']}],
+ ['md',218,236,()=>{if(Math.random()<.5){const s=new Set();while(s.size<7)s.add(R(1,30));const a=[...s],srt=a.slice().sort((x,y)=>x-y),mean=Math.round(a.reduce((x,y)=>x+y,0)/7);return [`What is the median of this data set?\n${a.join(', ')}`,mk(srt[3],[a[3],mean,srt[6]-srt[0],srt[3]+1]),`Order the values: ${srt.join(', ')}. The middle value is ${srt[3]}.`,'Median']}const n=pick([4,5,6,8]),per=pick([.35,.45,.6,.75,.8,1.25,1.5]),tot=Math.round(n*per*100)/100;return [`A pack of ${n} pens costs ${money(tot)}. What is the cost per pen?`,mk(money(per),[money(Math.round(per*200)/100),money(Math.round(tot/(n+1)*100)/100),money(Math.round((per+.1)*100)/100),money(Math.round((per-.05)*100)/100)]),`${money(tot)} ÷ ${n} = ${money(per)}.`,'Unit rate']}],
+ ['md',232,252,()=>{const r=R(2,6),b=R(2,6),g=R(1,5),t=r+b+g;if(Math.random()<.5)return [`A bag holds ${r} red, ${b} blue and ${g} green marbles. One marble is picked at random. What is the probability it is red?`,mk(fr(r,t),[`${r}/${b+g}`,fr(b,t),`1/${r}`,fr(r+1,t),fr(r,t+1),fr(r,2*t)]),`${r} of the ${t} marbles are red, so P(red) = ${fr(r,t)}.`,'Simple probability'];return [`A bag holds ${r} red and ${b+g} blue marbles. You pick one, put it back, then pick again. What is the probability both are red?`,mk(fr(r*r,t*t),[fr(r,t),fr(2*r,t),fr(r*r,t),fr(2*r,t*t),fr(r,t*t),fr(r*r+1,t*t)]),`Independent events multiply: ${fr(r,t)} × ${fr(r,t)} = ${fr(r*r,t*t)}.`,'Compound probability']}],
+ ['md',248,276,()=>{if(Math.random()<.5){const n=R(5,12);return [`${n} people meet, and each person shakes hands once with every other person. How many handshakes are there?`,mk(n*(n-1)/2,[n*(n-1),n*n,n*(n-1)/2+n]),`Each of ${n} people shakes ${n-1} hands, and each handshake is counted twice: ${n} × ${n-1} ÷ 2 = ${n*(n-1)/2}.`,'Combinations']}const n=R(4,7),p=n*(n-1)*(n-2);return [`How many different ways can first, second and third place be awarded among ${n} runners?`,mk(p,[p/6,n**3,3*n]),`Order matters: ${n} × ${n-1} × ${n-2} = ${p}.`,'Permutations']}],
+ ['g',140,166,()=>{const S=[['triangle',3],['square',4],['pentagon',5],['hexagon',6],['octagon',8]],[nm,n]=pick(S);return [`How many sides does a ${nm} have?`,mk(n,[n+1,n-1,n+2]),`A ${nm} has ${n} sides.`,'Attributes of shapes']}],
+ ['g',164,190,()=>{const w=R(2,5),l=R(3,6);return [`A rectangle is covered with square tiles. It is ${w} tiles wide and ${l} tiles long, with no gaps. How many tiles cover it?`,mk(w*l,[w+l,2*(w+l),w*l+w]),`${w} rows of ${l} tiles: ${w} × ${l} = ${w*l}.`,'Area by tiling']}],
+ ['g',188,210,()=>{if(Math.random()<.5){const l=R(4,12),w=R(3,9);return [`A rug is ${l} feet long and ${w} feet wide. What is its area?`,mk(`${l*w} square feet`,[`${2*(l+w)} square feet`,`${l+w} square feet`,`${l*w+l} square feet`,`${l*w-w} square feet`]),`Area = length × width = ${l} × ${w} = ${l*w} square feet.`,'Area of rectangles']}const k=R(0,3),deg=[R(2,8)*10,90,R(10,17)*10,180][k],nm=['acute','right','obtuse','straight'];return [`An angle measures ${deg}°. Which kind of angle is it?`,[nm[k],...nm.filter((_,i)=>i!==k)],`${deg}° is ${k===0?'less than 90°, so acute':k===1?'exactly 90°, a right angle':k===2?'between 90° and 180°, so obtuse':'exactly 180°, a straight angle'}.`,'Classifying angles']}],
+ ['g',206,224,()=>{if(Math.random()<.5){const a=R(30,80),b=R(25,165-a-15),c=180-a-b;return [`Two angles of a triangle measure ${a}° and ${b}°. What is the measure of the third angle?`,mk(`${c}°`,[`${360-a-b}°`,`${a+b}°`,`${180-a}°`,`${c+10}°`]),`The angles of a triangle add to 180°: 180 − ${a} − ${b} = ${c}°.`,'Triangle angle sum']}const b=2*R(2,9),h=R(3,12);return [`A triangle has a base of ${b} m and a height of ${h} m. What is its area?`,mk(`${b*h/2} square meters`,[`${b*h} square meters`,`${b+h} square meters`,`${2*(b+h)} square meters`,`${b*h/2+h} square meters`]),`Area = ½ × base × height = ½ × ${b} × ${h} = ${b*h/2}.`,'Area of triangles']}],
+ ['g',220,240,()=>{if(Math.random()<.5){const r=R(2,10),A=Math.random()<.5;return A?[`A circle has a radius of ${r} cm. What is its area? Use 3.14 for π.`,mk(`${fmt(3.14*r*r)} sq cm`,[`${fmt(2*3.14*r)} sq cm`,`${fmt(3.14*r)} sq cm`,`${fmt(3.14*4*r*r)} sq cm`]),`Area = πr² = 3.14 × ${r}² = ${fmt(3.14*r*r)}.`,'Area of circles']:[`A circle has a radius of ${r} cm. What is its circumference? Use 3.14 for π.`,mk(`${fmt(2*3.14*r)} cm`,[`${fmt(3.14*r*r)} cm`,`${fmt(3.14*r)} cm`,`${fmt(4*3.14*r)} cm`]),`Circumference = 2πr = 2 × 3.14 × ${r} = ${fmt(2*3.14*r)}.`,'Circumference']}const l=R(3,10),w=R(2,8),h=R(2,9);return [`A box is ${l} in long, ${w} in wide and ${h} in tall. What is its volume?`,mk(`${l*w*h} cubic inches`,[`${l+w+h} cubic inches`,`${l*w+h} cubic inches`,`${2*(l*w+l*h+w*h)} cubic inches`,`${l*w*h+l} cubic inches`]),`Volume = ${l} × ${w} × ${h} = ${l*w*h} cubic inches.`,'Volume of prisms']}],
+ ['g',234,254,()=>{if(Math.random()<.5){const [a,b,c]=pick(TRI);if(Math.random()<.5)return [`A right triangle has legs of ${a} and ${b}. What is the length of the hypotenuse?`,mk(c,[a+b,c+1,a*a+b*b,c-1]),`a² + b² = c²: ${a*a} + ${b*b} = ${c*c}, so c = ${c}.`,'Pythagorean theorem'];return [`A right triangle has a hypotenuse of ${c} and one leg of ${a}. How long is the other leg?`,mk(b,[c-a,Math.round(Math.sqrt(c*c+a*a)),b+1,b-1]),`${c}² − ${a}² = ${c*c-a*a}, and √${c*c-a*a} = ${b}.`,'Pythagorean theorem']}let x1,y1,x2,y2,dx,dy;do{x1=R(-5,5);y1=R(-5,5);x2=R(-5,5);y2=R(-5,5);dx=x2-x1;dy=y2-y1}while(!dx||!dy||Math.abs(dx)===Math.abs(dy));return [`What is the slope of the line through (${neg(x1)}, ${neg(y1)}) and (${neg(x2)}, ${neg(y2)})?`,mk(fr(dy,dx),[fr(dx,dy),fr(-dy,dx),fr(dy+1,dx),fr(dy,dx+1)]),`Slope = change in y ÷ change in x = ${neg(dy)} ÷ ${neg(dx)} = ${fr(dy,dx)}.`,'Slope']}],
+ ['g',250,276,()=>{const k=R(0,2);if(k===0){const r=R(2,6),h=R(3,10);return [`A cylinder has radius ${r} and height ${h}. What is its volume, in terms of π?`,mk(`${r*r*h}π`,[`${2*r*h}π`,`${r*h}π`,`${4*r*r*h}π`,`${2*r*r*h}π`]),`V = πr²h = π × ${r*r} × ${h} = ${r*r*h}π.`,'Volume of cylinders']}if(k===1){const r=R(2,6),h=3*R(1,4);return [`A cone has radius ${r} and height ${h}. What is its volume, in terms of π?`,mk(`${r*r*h/3}π`,[`${r*r*h}π`,`${r*h}π`,`${2*r*r*h/3}π`,`${r*h/3}π`]),`V = ⅓πr²h = ⅓ × ${r*r} × ${h} π = ${r*r*h/3}π.`,'Volume of cones']}const [a,b,c]=pick(TRI),x=R(-4,4),y=R(-4,4);return [`What is the distance between (${neg(x)}, ${neg(y)}) and (${neg(x+a)}, ${neg(y+b)})?`,mk(c,[a+b,c*c,c+1,Math.abs(b-a)]),`√(${a}² + ${b}²) = √${c*c} = ${c}.`,'Distance formula']}]
+];
+const CODE={'Operations & algebraic thinking':'oa','Number & operations':'no','Measurement & data':'md','Geometry':'g'};
+function genMath(tgt,strand){
+  const c=CODE[strand]||'oa',own=F.filter(f=>f[0]===c);
+  let fams=own.filter(f=>tgt>=f[1]-3&&tgt<=f[2]+3);
+  if(!fams.length){const d=f=>tgt<f[1]?f[1]-tgt:tgt-f[2];fams=[own.slice().sort((x,y)=>d(x)-d(y))[0]]}
+  const seen=new Set(st.resp.map(r=>r.stem));
+  let out;for(let i=0;i<6;i++){const f=pick(fams);const [stem,ch,ex,skill]=f[3]();out={b:Math.round(clamp(tgt,f[1],f[2])),strand,passage:null,stem,choices:ch,ex,skill,src:'gen'};if(!seen.has(stem)&&new Set(ch).size===4)break}
+  return out;
+}
+
+/* ---------- built-in reading & language set ---------- */
+const PSG={
+ kite:"Mia held the string tight. The wind pulled her red kite higher and higher.\n\"Look, Grandpa!\" she called. Grandpa smiled and waved from the bench.\nThen the wind stopped. The kite dipped and fell into a tall tree. Mia's lip shook.\nGrandpa stood up slowly. \"Let's get the long ladder,\" he said, \"and try again tomorrow when the wind comes back.\"",
+ bees:"Honeybees live together in a home called a hive. Each hive has one queen bee. The queen lays all the eggs. Worker bees do the other jobs. They clean the hive, care for young bees, and fly out to find flowers. From the flowers, they collect nectar. Back at the hive, they turn the nectar into honey. The honey is food for the bees during the cold winter.",
+ piano:"For three weeks, Daniel had practiced the piano piece every evening, his fingers stumbling over the same tricky measure near the end. On the night of the recital, he walked onto the stage and saw rows of faces blurring together. His hands felt like blocks of ice.\nHe took a slow breath, the way his teacher had shown him, and began. When he reached the tricky measure, his fingers moved almost on their own. As the last note faded, the silence lasted just long enough for Daniel to wonder if he had made a mistake. Then the room filled with applause.",
+ glacier:"A glacier is a huge mass of ice that moves slowly over land. Glaciers form in places where more snow falls in winter than melts in summer. Year after year, the snow piles up and presses down on the layers beneath it, squeezing them into dense ice. When the ice becomes thick and heavy enough, gravity causes it to flow downhill, sometimes only a few centimeters a day.\nAs glaciers move, they scrape the ground beneath them, carving valleys and carrying rocks for long distances. Today, many glaciers are shrinking because summers are warmer, so more ice melts than forms.",
+ letter:"The letter arrived on a Tuesday, which Mrs. Okafor would later say was fitting, since nothing important had ever happened to her on a Tuesday. She set it on the kitchen table, unopened, and made tea instead.\nThe envelope bore her brother's handwriting—cramped, impatient, slanting hard to the right, as though the words were in a hurry to leave him. Forty years of silence lay folded inside it, or perhaps an apology, or perhaps neither.\nShe drank the tea slowly. Outside, the neighbor's dog barked at nothing. When the cup was empty, she rinsed it, dried it, and returned it to the cupboard. Only then did she sit down and reach for the letter.",
+ heat:"On a summer afternoon, a city's downtown can be several degrees hotter than the farmland just beyond its edges. Scientists call this an urban heat island. Asphalt, concrete, and dark rooftops absorb sunlight during the day and release it slowly at night, so the city stays warm long after sunset. Meanwhile, the scarcity of trees and soil limits evaporation, a process that naturally cools the air.\nThe consequences extend beyond discomfort: higher temperatures increase demand for air conditioning, which strains power grids and raises emissions, which in turn can worsen the warming. Some cities are responding by planting trees, installing reflective \"cool roofs,\" and replacing pavement with surfaces that let water soak through."
+};
+const LIT='Literary text',INF='Informational text',VOC='Vocabulary',LAN='Language & grammar';
+const BANK=[
+ [158,LIT,'kite','What color is Mia\'s kite?',['Red','Blue','Yellow','Green'],'The passage says "her red kite."','Key details'],
+ [170,LIT,'kite','Why does the kite fall?',['The wind stops.','Mia lets go of the string.','Grandpa pulls it down.','The string breaks.'],'"Then the wind stopped. The kite dipped and fell."','Cause and effect'],
+ [182,LIT,'kite','How does Mia most likely feel when the kite lands in the tree?',['Upset','Excited','Sleepy','Proud'],'"Mia\'s lip shook" shows she is upset.','Character feelings'],
+ [163,INF,'bees','Where do honeybees live?',['In a hive','In a nest of mud','Under rocks','Inside flowers'],'The first sentence says they live in a hive.','Key details'],
+ [176,INF,'bees','What is this passage mostly about?',['How honeybees live and work together','How flowers make nectar','Why winter is cold','How big a queen bee is'],'Every sentence tells about bees\' life and jobs in the hive.','Main idea'],
+ [188,INF,'bees','Why do bees make honey?',['To have food during the winter','To feed the flowers','To build the hive','To help the queen fly'],'"The honey is food for the bees during the cold winter."','Text evidence'],
+ [200,LIT,'piano','What does "His hands felt like blocks of ice" suggest about Daniel?',['He is nervous.','The room is cold.','He has hurt his hands.','He is bored.'],'The simile shows stage fright, not real cold.','Figurative language'],
+ [210,LIT,'piano','Which detail best shows that Daniel\'s practice paid off?',['"his fingers moved almost on their own"','"rows of faces blurring together"','"He took a slow breath"','"the silence lasted just long enough"'],'He plays the tricky part he practiced without stumbling.','Supporting evidence'],
+ [218,LIT,'piano','Which statement best expresses a theme of the passage?',['Steady practice can help a person succeed under pressure.','Music is more important than school.','Audiences are hard to please.','It is best to perform without a teacher.'],'His weeks of practice carry him through his nerves.','Theme'],
+ [203,INF,'glacier','According to the passage, what makes a glacier move?',['Gravity pulls the heavy ice downhill.','Wind pushes the ice.','Rivers carry the ice.','Earthquakes shake it loose.'],'"Gravity causes it to flow downhill."','Key details'],
+ [214,INF,'glacier','How is the passage mainly organized?',['It explains how glaciers form, move and change.','It compares two famous glaciers.','It tells a story about an explorer.','It lists reasons to protect glaciers.'],'It moves through formation, movement and shrinking in order.','Text structure'],
+ [224,INF,'glacier','Based on the passage, what would most likely make a glacier grow?',['Several years in which more snow falls than melts','A summer with record heat','Less snow falling each winter','Rocks being carried away by the ice'],'Glaciers form where more snow falls than melts.','Inference'],
+ [236,LIT,'letter','The description of the handwriting mainly suggests that the brother is',['restless and impatient','careful and patient','elderly and weak','cheerful and relaxed'],'"Cramped, impatient, slanting hard," "in a hurry to leave him."','Characterization'],
+ [246,LIT,'letter','Why does Mrs. Okafor most likely make tea before opening the letter?',['She needs time to prepare herself for what it might say.','She has forgotten about the letter.','She is expecting a visitor.','She plans to throw the letter away.'],'Her slow, deliberate routine delays a moment that matters to her.','Inference about motive'],
+ [256,LIT,'letter','The sentence "Forty years of silence lay folded inside it" is best described as',['figurative language that stresses how long the siblings have been apart','a literal description of the letter\'s length','a hint that the letter is blank','irony showing that the brother writes often'],'Silence cannot be folded; the image conveys the weight of a long estrangement.','Analyzing figurative language'],
+ [238,INF,'heat','Which statement best expresses the central idea of the passage?',['City materials and a lack of plants trap heat, causing problems that cities are trying to address.','Farmland is always cooler than forests.','Air conditioning is the main cause of rising temperatures worldwide.','Cool roofs are expensive and rarely used.'],'The passage explains causes, effects and responses to urban heat.','Central idea'],
+ [249,INF,'heat','As used in the passage, "scarcity" most nearly means',['shortage','abundance','height','danger'],'Few trees and little soil means a shortage of them.','Vocabulary in context'],
+ [259,INF,'heat','The sentence beginning "The consequences extend beyond discomfort" mainly shows',['a cycle in which effects of the heat can make the heat worse','that power grids cause heat islands','that scientists disagree about heat islands','a contrast between city and rural energy use'],'Heat raises AC use, which raises emissions, which can worsen warming.','Analyzing relationships'],
+ [152,VOC,null,'Which word means the opposite of hot?',['cold','warm','sunny','big'],'Cold is the opposite of hot.','Antonyms'],
+ [162,VOC,null,'Which word rhymes with cake?',['lake','cat','kick','cook'],'Cake and lake both end in -ake.','Rhyming words'],
+ [172,VOC,null,'The puppy was tiny enough to fit in my hand.\nWhat does tiny mean?',['very small','very loud','very fast','very old'],'Fitting in a hand is a clue that tiny means very small.','Context clues'],
+ [184,VOC,null,'Which word has a prefix that means "again"?',['rewrite','unhappy','preview','careless'],'Re- means again: rewrite means write again.','Prefixes'],
+ [194,VOC,null,'The hikers were exhausted after climbing the steep mountain.\nWhat does exhausted mean?',['very tired','very excited','lost','hungry'],'Climbing a steep mountain would make you very tired.','Context clues'],
+ [204,VOC,null,'Which word is a synonym for brave?',['courageous','cautious','clever','cruel'],'Courageous means the same as brave.','Synonyms'],
+ [213,VOC,null,'Mr. Lee was reluctant to lend his new car, so he hesitated before handing over the keys.\nWhat does reluctant mean?',['unwilling','eager','angry','forgetful'],'Hesitating is a clue that he did not want to.','Context clues'],
+ [222,VOC,null,'The suffix -ology in biology means',['the study of','the fear of','full of','without'],'Biology is the study of life.','Greek and Latin affixes'],
+ [231,VOC,null,'Despite the storm, the captain remained composed, calmly giving orders to the crew.\nWhich word is closest in meaning to composed?',['calm','written','confused','musical'],'"Calmly giving orders" defines composed here.','Multiple-meaning words'],
+ [240,VOC,null,'Which sentence uses the word ambiguous correctly?',['The directions were so ambiguous that we weren\'t sure which road to take.','The ambiguous runner won the race easily.','She ate an ambiguous breakfast of eggs.','The ambiguous mountain rose high above the town.'],'Ambiguous means unclear or open to more than one meaning.','Word usage'],
+ [250,VOC,null,'The senator\'s speech was full of grand promises but offered few concrete proposals.\nHere, concrete most nearly means',['specific','hard','gray','built'],'Concrete proposals are specific, real plans.','Multiple-meaning words'],
+ [262,VOC,null,'The scientist\'s ______ approach—testing every assumption twice—earned her a reputation for accuracy.\nWhich word best completes the sentence?',['meticulous','haphazard','impetuous','perfunctory'],'Meticulous means extremely careful and precise.','Advanced vocabulary'],
+ [150,LAN,null,'my dog and I went to the park.\nWhich word should begin with a capital letter?',['my','dog','went','park'],'The first word of a sentence is capitalized.','Capitalization'],
+ [160,LAN,null,'Which sentence ends with the correct mark?',['Where is my hat?','Where is my hat.','Where is my hat,','Where is my hat'],'A question ends with a question mark.','End punctuation'],
+ [171,LAN,null,'The two birds ___ in the tree.\nWhich word completes the sentence?',['sit','sits','sitting','is sit'],'A plural subject (two birds) takes sit.','Subject–verb agreement'],
+ [182,LAN,null,'What is the plural of child?',['children','childs','childes','childrens'],'Child has an irregular plural: children.','Irregular plurals'],
+ [193,LAN,null,'Which sentence is written correctly?',['Yesterday, we went to the zoo.','Yesterday, we go to the zoo.','Yesterday, we goes to the zoo.','Yesterday, we going to the zoo.'],'"Yesterday" calls for the past tense: went.','Verb tense'],
+ [203,LAN,null,'The turtle moved slowly across the warm sand.\nWhich word is an adverb?',['slowly','turtle','warm','across'],'Slowly tells how the turtle moved.','Parts of speech'],
+ [212,LAN,null,'Which sentence uses a comma correctly?',['After dinner, we played a board game.','After, dinner we played a board game.','After dinner we, played a board game.','After dinner we played, a board game.'],'A comma follows an introductory phrase.','Commas'],
+ [221,LAN,null,'Which sentence uses their, there and they\'re correctly?',['They\'re bringing their dog over there.','There bringing they\'re dog over their.','Their bringing there dog over they\'re.','They\'re bringing there dog over their.'],'They\'re = they are; their = belonging to them; there = a place.','Commonly confused words'],
+ [230,LAN,null,'The rain stopped the game continued.\nWhich revision fixes this run-on sentence?',['The rain stopped, and the game continued.','The rain, stopped the game continued.','The rain stopped the, game continued.','The rain stopped and, the game continued.'],'Join two independent clauses with a comma and a conjunction.','Run-on sentences'],
+ [240,LAN,null,'Which sentence contains a misplaced modifier?',['Covered in mud, Mom washed the dog in the yard.','Covered in mud, the dog waited for a bath.','Mom washed the muddy dog in the yard.','The dog, covered in mud, waited for a bath.'],'It says Mom, not the dog, was covered in mud.','Modifiers'],
+ [250,LAN,null,'Which sentence has correct subject–verb agreement?',['Neither the coach nor the players were ready for the rain.','Neither the coach nor the players was ready for the rain.','The list of supplies are on the table.','Each of the students have a locker.'],'With neither/nor, the verb agrees with the nearer subject (players → were).','Subject–verb agreement'],
+ [261,LAN,null,'Which sentence keeps parallel structure?',['The program teaches students to write clearly, think critically and speak confidently.','The program teaches students to write clearly, critical thinking and speaking with confidence.','The program teaches students writing clearly, to think critically and confident speaking.','The program teaches students to write clearly, thinking critically and to speak confidently.'],'All three items use the same form: verb + adverb.','Parallel structure']
+].map((x,i)=>({bid:i,b:x[0],strand:x[1],passage:x[2]?PSG[x[2]]:null,stem:x[3],choices:x[4],ex:x[5],skill:x[6],src:'bank'}));
+function bankPick(tgt,want){
+  const used=new Set(st.resp.map(r=>r.bid).filter(x=>x!=null));
+  const c=BANK.filter(x=>!used.has(x.bid));if(!c.length)return null;
+  c.sort((a,b)=>(Math.abs(a.b-tgt)+(a.strand===want?0:5))-(Math.abs(b.b-tgt)+(b.strand===want?0:5)));
+  return {...c[0]};
+}
+
+/* ---------- AI item writer ---------- */
+const GUIDE={
+ math:`140–160: kindergarten to early grade 1 (counting, adding within 10, naming shapes)
+160–180: grades 1–2 (add/subtract within 100, place value, time, coins)
+180–200: grades 2–3 (multiplication facts, unit fractions, area by counting, elapsed time)
+200–212: grades 3–4 (multi-digit multiplication, equivalent fractions, angles, perimeter)
+212–222: grades 5–6 (fraction and decimal operations, volume, ratios, order of operations)
+222–232: grades 6–7 (percent, integers, expressions, one- and two-step equations, probability)
+232–242: grades 7–8 (multi-step equations, linear functions and slope, Pythagorean theorem, exponents)
+242–255: high-school algebra 1 and geometry (systems, quadratics, similarity, statistics)
+255–285: algebra 2 and beyond (functions, exponential models, trigonometry, combinatorics)`,
+ read:`140–160: kindergarten to grade 1 (sight words, rhyming, one-sentence recall, capital letters)
+160–180: grades 1–2 (short simple texts, key details, main idea, end punctuation, plurals)
+180–200: grades 2–4 (character feelings, cause and effect, prefixes and suffixes, verb tense)
+200–212: grades 4–5 (theme, text structure, context clues, commas, parts of speech)
+212–222: grades 5–7 (author's purpose, figurative language, Greek and Latin roots, commonly confused words)
+222–235: grades 7–9 (central idea development, tone, connotation, run-ons, sentence combining)
+235–250: grades 9–11 (rhetoric, nuanced inference, advanced vocabulary, modifiers, agreement)
+250–285: advanced high school and college (complex argument, subtle tone, sophisticated diction, parallelism and style)`
+};
+let S=null,aiState='checking',aiDown='',fails=0,backoff=0;const reqs=new Set();
+function aiPrompt(specs){
+  const sj=SUBJ[st.subj],rd=st.subj==='read';
+  const recent=[...new Set(st.resp.slice(-14).map(r=>r.skill).concat(st.pool.map(p=>p.skill)).filter(Boolean))].slice(-16);
+  return `You write items for a computer-adaptive achievement test scored on a Rasch "RIT" scale (about 140 to 290). Write ${specs.length} original multiple-choice items for ${sj.name}. The test-taker is in ${gname(st.grade)}, but each item's difficulty must follow its target RIT, not the grade.
+
+Difficulty guide (what a typical student at that RIT can do):
+${GUIDE[st.subj]}
+
+Items to write:
+${specs.map((s,i)=>`${i+1}. strand: ${s.strand}; target RIT: ${s.b}`).join('\n')}
+
+Rules:
+- Exactly 4 answer choices. Put the single correct answer FIRST in "choices"; the other three are plausible distractors drawn from common errors. Choices are distinct and similar in length and style. Never "All of the above" or "None of the above".
+- Difficulty comes from the skill and the text, never from tricks or ambiguity. Exactly one choice is defensibly correct.
+- Plain text only: no Markdown, LaTeX or HTML.${rd?'':' Use Unicode for math (×, ÷, −, ², ³, √, π, ≤, ≥) and a/b for fractions. Work out every answer twice before writing it.'}
+- ${rd?'Literary text and Informational text items include an original "passage" written for the item: about 40–80 words below RIT 190, 80–150 words from 190 to 230, 120–190 words above 230. Vocabulary and Language & grammar items put any context sentence in the stem and set "passage" to null.':'"passage" is null; put any word-problem context in the stem.'}
+- "explanation": one or two sentences on why the answer is right.
+- "skill": 2 to 5 words naming the skill.
+- Vary topics, names and formats.${recent.length?` Avoid repeating these recent skills: ${recent.join('; ')}.`:''}
+
+Return only JSON in this shape:
+{"items":[{"strand":"...","passage":null,"stem":"...","choices":["correct","wrong","wrong","wrong"],"explanation":"...","skill":"..."}]}`;
+}
+async function askAI(prompt){
+  if(typeof S.json==='function')return await S.json(prompt,{modelTier:'default'});
+  const r=await S(prompt,{modelTier:'default'});const t=r.text||'';
+  return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+}
+const okItem=x=>x&&typeof x.stem==='string'&&x.stem.trim()&&x.stem.length<1500&&Array.isArray(x.choices)&&x.choices.length===4&&x.choices.every(c=>typeof c==='string'&&c.trim()&&c.length<400)&&new Set(x.choices.map(c=>c.trim().toLowerCase())).size===4&&(x.passage==null||typeof x.passage==='string');
+const useAI=()=>st.src==='ai'&&!!S&&!aiDown;
+function strandOrder(){
+  const sj=SUBJ[st.subj].strands,cnt=Object.fromEntries(sj.map(s=>[s,0]));
+  for(const r of st.resp)cnt[r.strand]++;for(const p of st.pool)cnt[p.strand]++;if(st.cur)cnt[st.cur.strand]++;
+  return sj.slice().sort((a,b)=>cnt[a]-cnt[b]);
+}
+function request(center){
+  if(!useAI()||reqs.size>=2||Date.now()<backoff)return null;
+  const rd=st.subj==='read',s=clamp(Math.round(st.se*.45),3,9);
+  const offs=rd?[-s,0,s]:[-Math.round(1.5*s),-Math.round(s/2),Math.round(s/2),Math.round(1.5*s)];
+  const ord=strandOrder();
+  const specs=offs.map((o,i)=>({strand:ord[i%4],b:Math.round(clamp(center+o,145,285))}));
+  const gen=st.gen;
+  const p=askAI(aiPrompt(specs)).then(v=>{
+    if(gen!==st.gen)return;
+    const arr=Array.isArray(v)?v:v&&v.items;let n=0;
+    (arr||[]).forEach((x,i)=>{if(i<specs.length&&okItem(x)){st.pool.push(prep({b:specs[i].b,strand:specs[i].strand,passage:x.passage&&String(x.passage).trim()?String(x.passage).trim().slice(0,2500):null,stem:x.stem.trim(),choices:x.choices.map(c=>c.trim()),ex:String(x.explanation||'').slice(0,600),skill:String(x.skill||'').slice(0,60),src:'ai'}));n++}});
+    if(!n)throw new Error('no usable items');fails=0;
+  }).catch(e=>{
+    if(gen!==st.gen)return;
+    const c=e&&e.code;
+    if(c==='not_granted'){aiDown='AI questions were not allowed, so the built-in set is being used.'}
+    else if(c==='rate_limited'){backoff=Date.now()+30000}
+    else if(++fails>=3){aiDown='AI questions stopped responding, so the built-in set is being used.'}
+    paintSrc();
+  }).finally(()=>reqs.delete(p));
+  reqs.add(p);return p;
+}
+
+/* ---------- state ---------- */
+let st={phase:'start',subj:'math',grade:5,len:40,src:'ai',mu:216,th:216,se:PSD,resp:[],cur:null,sel:null,pool:[],gen:0,t0:0,it0:0,t1:0,nid:1};
+function prep(it){
+  const idx=shuffle([0,1,2,3]);
+  return {...it,id:st.nid++,choices:idx.map(i=>it.choices[i]),ans:idx.indexOf(0)};
+}
+
+function wantStrand(){
+  const sj=SUBJ[st.subj].strands,cnt=sj.map(s=>st.resp.filter(r=>r.strand===s).length),m=Math.min(...cnt);
+  const n=st.resp.length;for(let k=0;k<4;k++){const i=(n+k)%4;if(cnt[i]===m)return sj[i]}return sj[0];
+}
+function takePool(tgt,want,maxd){
+  let bi=-1,bs=Infinity;
+  st.pool.forEach((p,i)=>{const d=Math.abs(p.b-tgt);if(d>maxd)return;const s=d+(p.strand===want?0:4);if(s<bs){bs=s;bi=i}});
+  return bi<0?null:st.pool.splice(bi,1)[0];
+}
+function local(tgt,want){
+  if(st.subj==='math')return prep(genMath(tgt,want));
+  const b=bankPick(tgt,want);return b?prep(b):null;
+}
+function refill(){
+  if(!useAI())return;
+  const left=st.len-st.resp.length-(st.cur?1:0);if(left<=0)return;
+  const near=st.pool.filter(p=>Math.abs(p.b-st.th)<=8).length;
+  if(near<Math.min(3,left))request(st.th);
+}
+async function getItem(){
+  const tgt=st.th+R(-2,2),want=wantStrand();
+  if(useAI()){
+    let it=takePool(tgt,want,8);if(it)return it;
+    if(!reqs.size)request(st.th);
+    const t1=Date.now();let tries=0;
+    while(useAI()&&Date.now()-t1<40000){
+      if(!reqs.size){if(tries++>=2||Date.now()<backoff)break;request(st.th);if(!reqs.size)break}
+      await Promise.race([...reqs,sleep(4000)]);
+      const w=Date.now()-t1;
+      if(w>7000)loadMsg('Still writing your next question','AI-written questions can take a few seconds.');
+      it=takePool(tgt,want,w>15000?18:w>6000?12:9);if(it)return it;
+    }
+    it=takePool(tgt,want,25);if(it)return it;
+  }
+  return local(tgt,want);
+}
+
+/* ---------- screens ---------- */
+function screen(n){
+  for(const id of ['start','test','done'])$('#'+id).hidden=id!==n;
+  $('#endBtn').hidden=n!=='test';$('#prog').hidden=n!=='test';
+  if(n!=='test')$('#hstat').textContent='';
+  window.scrollTo(0,0);
+}
+function paintSrc(){
+  const n=$('#srcNote');if(!n)return;
+  n.classList.remove('warn');
+  if(aiState==='checking')n.textContent='Checking whether AI questions are available…';
+  else if(!S){n.textContent='AI questions aren\'t available here, so the built-in set will be used.';n.classList.add('warn')}
+  else if(aiDown){n.textContent=aiDown;n.classList.add('warn')}
+  else n.textContent=$('#srcAI').checked?'Claude writes each question for your current level. You may be asked to allow this once.':'Uses a built-in generator for math and a fixed passage set for reading.';
+  if(st.phase==='test')paintMeta();
+}
+function loadMsg(t,p){$('#loadT').textContent=t;$('#loadP').textContent=p}
+function loading(on,first){
+  $('#load').hidden=!on;$('#nextBtn').disabled=true;
+  if(on){if(first)loadMsg(useAI()?'Writing your first questions':'Preparing your test',useAI()?'Questions are written to match your starting level. This takes a few seconds.':'Selecting questions near your starting level.');else loadMsg('Choosing your next question','Matching the difficulty to your updated estimate.')}
+}
+function paintMeta(){
+  const it=st.cur,n=st.resp.length+1;
+  $('#qnum').textContent=`Question ${Math.min(n,st.len)} of ${st.len}`;
+  $('#qstrand').textContent=it?it.strand:'';
+  $('#qsrc').textContent=it?(it.src==='ai'?'Written by AI':'Built-in item'):'';
+  $('#qsrc').style.color='var(--mute)';
+  $('#progI').style.width=(st.resp.length/st.len*100)+'%';
+}
+function show(it){
+  st.cur=it;st.sel=null;st.it0=Date.now();
+  const L='ABCD';
+  const opts=it.choices.map((c,i)=>`<button type="button" class="opt" role="radio" aria-checked="false" data-i="${i}" id="opt${i}"><span class="k">${L[i]}</span><span>${esc(c)}</span></button>`).join('');
+  $('#qbody').className='qbody'+(it.passage?' hasp':'');
+  $('#qbody').innerHTML=(it.passage?`<article class="psg" tabindex="0" aria-label="Passage"><h4>Read the passage</h4>${esc(it.passage)}</article>`:'')+`<div><p class="stem" id="stem">${esc(it.stem)}</p><div class="opts" role="radiogroup" aria-labelledby="stem">${opts}</div></div>`;
+  const q=$('#qcard');q.classList.remove('fade');void q.offsetWidth;q.classList.add('fade');
+  loading(false);paintMeta();refill();
+}
+function choose(i){
+  if(!st.cur||$('#load').hidden===false)return;
+  st.sel=i;
+  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.i===i)));
+  $('#nextBtn').disabled=false;
+}
+async function next(first){
+  if(st.resp.length>=st.len)return finish();
+  const g=st.gen;st.cur=null;loading(true,first);paintMeta();
+  const it=await getItem();
+  if(g!==st.gen||st.phase!=='test')return;
+  if(!it)return finish();
+  show(it);
+}
+function submit(){
+  if(st.sel==null||!st.cur)return;
+  const it=st.cur,ok=st.sel===it.ans,prev=st.th;
+  st.resp.push({...it,pick:st.sel,ok,ms:Date.now()-st.it0});
+  const e=est(st.resp,st.mu);st.th=e.th;st.se=e.se;
+  st.resp[st.resp.length-1].th=e.th;st.resp[st.resp.length-1].se=e.se;
+  st.cur=null;st.sel=null;st.pv=prev;
+  paintRit(prev);tick();refill();next();
+}
+
+/* ---------- RIT bar ---------- */
+function gauge(svg,o){
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;
+  const v=h>w,key=`${w}x${h}|${o.med}|${o.start}`;
+  const pad=v?14:24,len=(v?h:w)-pad*2;
+  const pos=r=>v?pad+(HI-clamp(r,LO,HI))/(HI-LO)*len:pad+(clamp(r,LO,HI)-LO)/(HI-LO)*len;
+  if(svg._k!==key){
+    svg._k=key;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    let s='';
+    if(v){
+      const X=46,TW=12;
+      for(let r=140;r<=280;r+=20){const y=pos(r);s+=`<line x1="${X-5}" x2="${X}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${X-9}" y="${y+4.5}" text-anchor="end" font-size="13" fill="var(--mute)">${r}</text>`}
+      s+=`<rect x="${X}" y="${pad}" width="${TW}" height="${len}" rx="6" fill="var(--soft)" stroke="var(--line)"/>`;
+      s+=`<rect class="mv" data-r="band" x="${X}" y="0" width="${TW}" height="1" fill="var(--acc)" opacity=".3"/>`;
+      if(o.med!=null){const y=pos(o.med);s+=`<line x1="${X-3}" x2="${X+TW+44}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".6"/><text x="${X+TW+48}" y="${y+4.5}" font-size="13" fill="var(--mute)">${esc(o.glab)}</text>`}
+      if(o.start!=null)s+=`<circle cx="${X+TW/2}" cy="${pos(o.start)}" r="3.5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>`;
+      s+=`<g class="mv" data-r="mark"><line x1="${X-3}" x2="${X+TW+3}" y1="0" y2="0" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><path d="M${X+TW+4} 0 l9 -7 v14z" fill="var(--acc)"/><rect x="${X+TW+13}" y="-13" width="50" height="26" rx="13" fill="var(--acc)"/><text data-r="t" x="${X+TW+38}" y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Red Hat Display,sans-serif"></text></g>`;
+    }else{
+      const Y=h>=70?40:34,TH=10,step=len>420?20:40,mx=o.med!=null?pos(o.med):-99;
+      for(let r=140;r<=280;r+=step){const x=pos(r);s+=`<line x1="${x}" x2="${x}" y1="${Y+TH}" y2="${Y+TH+4}" stroke="var(--line)"/>`;if(Math.abs(x-mx)>30)s+=`<text x="${x}" y="${Y+TH+19}" text-anchor="middle" font-size="13" fill="var(--mute)">${r}</text>`}
+      s+=`<rect x="${pad}" y="${Y}" width="${len}" height="${TH}" rx="5" fill="var(--soft)" stroke="var(--line)"/>`;
+      s+=`<rect class="mv" data-r="band" x="0" y="${Y}" width="1" height="${TH}" fill="var(--acc)" opacity=".35"/>`;
+      if(o.med!=null)s+=`<line x1="${mx}" x2="${mx}" y1="${Y-4}" y2="${Y+TH+5}" stroke="var(--ink)" stroke-dasharray="3 2" opacity=".7"/><text x="${mx}" y="${Y+TH+19}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(o.gshort)}</text>`;
+      if(o.start!=null)s+=`<circle cx="${pos(o.start)}" cy="${Y+TH/2}" r="3" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.5"/>`;
+      s+=`<g class="mv" data-r="mark"><line x1="0" x2="0" y1="${Y-3}" y2="${Y+TH+3}" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/><path d="M0 ${Y-3} l-6 -8 h12z" fill="var(--acc)"/><rect x="-23" y="${Y-33}" width="46" height="22" rx="11" fill="var(--acc)"/><text data-r="t" x="0" y="${Y-17}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Red Hat Display,sans-serif"></text></g>`;
+    }
+    svg.innerHTML=s;svg._v=v;
+  }
+  const band=svg.querySelector('[data-r=band]'),mark=svg.querySelector('[data-r=mark]'),t=svg.querySelector('[data-r=t]');
+  if(o.th==null){mark.style.opacity=0;band.style.opacity=0;return}
+  mark.style.opacity=1;band.style.opacity='';
+  const a=pos(o.th+o.se),b=pos(o.th-o.se);
+  band.style.transform=v?`translate(0px,${a}px) scale(1,${Math.max(1,b-a)})`:`translate(${b}px,0px) scale(${Math.max(1,a-b)},1)`;
+  mark.style.transform=v?`translate(0px,${pos(o.th)}px)`:`translate(${pos(o.th)}px,0px)`;
+  t.textContent=Math.round(o.th);
+}
+function spark(svg,vals){
+  const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  if(vals.length<2){svg.innerHTML=`<line x1="0" x2="${w}" y1="${h/2}" y2="${h/2}" stroke="var(--line)" stroke-dasharray="3 3"/>`;return}
+  const mn=Math.min(...vals)-3,mx=Math.max(...vals)+3,X=i=>4+i/(vals.length-1)*(w-8),Y=v=>h-4-(v-mn)/(mx-mn)*(h-8);
+  const pts=vals.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(vals.length-1)}" cy="${Y(vals.at(-1))}" r="4" fill="var(--acc)"/>`;
+}
+const medOf=()=>SUBJ[st.subj].med[st.grade];
+const gLab=()=>`${st.grade?'Gr '+GL[st.grade]:'K'} typical`;
+function paintRit(prev){
+  const n=st.resp.length;if(prev==null&&n)prev=st.pv;
+  $('#rv').textContent=Math.round(st.th);
+  $('#rs').textContent='±'+st.se.toFixed(1);
+  const d=$('#rd');d.className='';
+  if(prev==null||!n){d.textContent=`Starting point: ${gname(st.grade)} typical`}
+  else{const x=Math.round(st.th)-Math.round(prev);d.textContent=x>0?`▲ ${x} after last answer`:x<0?`▼ ${-x} after last answer`:'No change after last answer';d.className=x>0?'up':x<0?'dn':''}
+  $('#rcount').textContent=`${n} answered`;
+  gauge($('#gauge'),{th:st.th,se:st.se,med:medOf(),glab:gLab(),gshort:st.grade?'G'+GL[st.grade]:'K',start:st.mu});
+  spark($('#spark'),[st.mu,...st.resp.map(r=>r.th)]);
+  $('#gauge').setAttribute('aria-label',`RIT estimate ${Math.round(st.th)}, likely range ${Math.round(st.th-st.se)} to ${Math.round(st.th+st.se)}`);
+}
+
+/* ---------- flow ---------- */
+async function begin(e){
+  e&&e.preventDefault();
+  const sj=document.querySelector('input[name=subj]:checked').value;
+  const g=+$('#grade').value,len=+document.querySelector('input[name=len]:checked').value,src=document.querySelector('input[name=src]:checked').value;
+  start2(sj,g,len,src);
+}
+async function start2(sj,g,len,src){
+  $('#goBtn').disabled=true;
+  if(src==='ai'&&aiState==='checking'){$('#goBtn').textContent='Connecting…';await Promise.race([aiP,sleep(8000)])}
+  $('#goBtn').disabled=false;$('#goBtn').textContent='Begin test';
+  const mu=SUBJ[sj].med[g];
+  st={...st,phase:'test',subj:sj,grade:g,len,src,mu,th:mu,se:PSD,resp:[],cur:null,sel:null,pool:[],gen:st.gen+1,t0:Date.now(),t1:0};
+  fails=0;backoff=0;if(aiDown&&src==='ai'&&S)aiDown='';
+  screen('test');paintRit();tick();
+  next(true);
+}
+function finish(){
+  st.gen++;st.phase='done';st.cur=null;st.t1=Date.now();
+  screen('done');renderDone();
+}
+function tick(){
+  if(st.phase!=='test')return;
+  const s=Math.floor((Date.now()-st.t0)/1000);
+  $('#hstat').textContent=`${st.resp.length} of ${st.len} answered · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+setInterval(tick,1000);
+
+/* ---------- results ---------- */
+function renderDone(){
+  const sj=SUBJ[st.subj],rs=st.resp,th=st.th,se=st.se,med=sj.med;
+  const dur=Math.round(((st.t1||Date.now())-st.t0)/60000);
+  const date=new Date(st.t1||Date.now()).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+  $('#rMeta').textContent=`${sj.name} · ${st.grade?'Grade '+GL[st.grade]:'Kindergarten'} · ${date}`;
+  $('#rScore').textContent=Math.round(th);
+  $('#rRange').textContent=`Likely range ${Math.round(th-se)}–${Math.round(th+se)} · standard error ±${se.toFixed(1)} · ${rs.length} questions, ${rs.filter(r=>r.ok).length} correct · ${dur||'<1'} min`;
+  let ci=0;med.forEach((m,i)=>{if(Math.abs(m-th)<Math.abs(med[ci]-th))ci=i});
+  const diff=Math.round(th-med[st.grade]);
+  const near=th<med[0]-8?'below the typical kindergarten score':th>med[12]+6?'above the typical grade 12 score':`closest to the typical mid-year score for ${gname(ci)}`;
+  $('#rSum').textContent=`Your score is ${near}, and ${diff===0?'right at':Math.abs(diff)+' points '+(diff>0?'above':'below')} the approximate typical score for ${gname(st.grade)}.${rs.length<st.len?' The test ended early, so the range is wider.':''}`;
+  requestAnimationFrame(()=>{
+    gauge($('#finG'),{th,se,med:med[st.grade],glab:gLab(),gshort:st.grade?'G'+GL[st.grade]:'K',start:st.mu});
+    traj($('#traj'));
+  });
+  // strands
+  const ests=sj.strands.map(s=>{const sub=rs.filter(r=>r.strand===s);return {s,n:sub.length,...(sub.length?est(sub,st.mu):{})}});
+  const vals=ests.filter(e=>e.n).flatMap(e=>[e.th-e.se,e.th+e.se]).concat([th]);
+  const lo=Math.floor((Math.min(...vals)-6)/10)*10,hi=Math.ceil((Math.max(...vals)+6)/10)*10,pc=r=>(clamp(r,lo,hi)-lo)/(hi-lo)*100;
+  $('#strands').innerHTML=ests.map(e=>{
+    if(!e.n)return `<div class="sr"><div class="sn"><b>${esc(e.s)}</b><span>No questions in this area</span></div></div>`;
+    const cut=Math.max(5,e.se);const tag=e.th-th>=cut?'<em class="hi">Relative strength</em>':th-e.th>=cut?'<em class="lo">Suggested focus</em>':'<em>In line with overall</em>';
+    return `<div class="sr"><div class="sn"><b>${esc(e.s)}</b><span>${Math.round(e.th-e.se)}–${Math.round(e.th+e.se)} · ${e.n} questions · ${tag}</span></div><div class="strk"><i style="left:${pc(e.th-e.se)}%;width:${pc(e.th+e.se)-pc(e.th-e.se)}%"></i><u style="left:${pc(th)}%"></u></div></div>`;
+  }).join('')+`<p class="note">Scale shown: ${lo} to ${hi}.</p>`;
+  // grades
+  const gp=r=>(clamp(r,LO,HI)-LO)/(HI-LO)*100;
+  $('#glabYou').innerHTML=`<em style="left:${gp(th)}%">You: ${Math.round(th)}</em>`;
+  $('#grades').innerHTML=med.map((m,i)=>`<div class="gr${i===st.grade?' me':''}"><span>Grade ${GL[i]}</span><span class="gt"><i style="width:${gp(m)}%"></i><u style="left:${gp(th)}%"></u></span><b>${m}</b></div>`).join('');
+  // review
+  const L='ABCD';
+  $('#revCap').textContent=`Open any question to see your answer, the correct answer and why. ${rs.filter(r=>r.src==='ai').length} of ${rs.length} were written by AI.`;
+  $('#review').innerHTML=rs.map((r,k)=>`<details class="ri"><summary><span class="n">${k+1}</span><span class="s">${esc(r.stem.split('\n')[0])}<small>${esc(r.strand)} · difficulty ${r.b} · ${r.src==='ai'?'AI-written':'built-in'}${r.skill?' · '+esc(r.skill):''}</small></span><span class="mk ${r.ok?'ok':'no'}">${r.ok?'Correct':'Missed'}</span></summary><div class="rb">${r.passage?`<div class="psg">${esc(r.passage)}</div>`:''}<p class="stem">${esc(r.stem)}</p><ol>${r.choices.map((c,i)=>`<li class="${i===r.ans?'c':i===r.pick?'w':''}"><b>${L[i]}</b><span>${esc(c)}</span>${i===r.ans?'<i>Correct answer</i>':i===r.pick?'<i>Your answer</i>':''}${i===r.ans&&i===r.pick?'':''}</li>`).join('')}</ol>${r.ex?`<p class="ex">${esc(r.ex)}</p>`:''}</div></details>`).join('');
+}
+function traj(svg){
+  const w=svg.clientWidth,h=svg.clientHeight,rs=st.resp;if(!w||!h||!rs.length)return;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const pts=[{th:st.mu,se:PSD},...rs.map(r=>({th:r.th,se:r.se}))],n=rs.length;
+  const all=pts.slice(Math.min(3,n)).flatMap(p=>[p.th-p.se,p.th+p.se]).concat(rs.map(r=>r.b));
+  const lo=Math.floor((Math.min(...all)-4)/10)*10,hi=Math.ceil((Math.max(...all)+4)/10)*10;
+  const m={l:40,r:12,t:12,b:30},X=i=>m.l+i/n*(w-m.l-m.r),Y=v=>m.t+(hi-clamp(v,lo,hi))/(hi-lo)*(h-m.t-m.b);
+  let s='';
+  const ys=(hi-lo)>80?20:10;
+  for(let v=lo;v<=hi;v+=ys)s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4.5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+  const xs=n>24?10:5;
+  for(let i=xs;i<=n;i+=xs)s+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle" font-size="13" fill="var(--mute)">${i}</text>`;
+  s+=`<text x="${m.l}" y="${h-8}" font-size="13" fill="var(--mute)">Start</text>`;
+  const up=pts.map((p,i)=>`${X(i)},${Y(p.th+p.se)}`),dn=pts.map((p,i)=>`${X(i)},${Y(p.th-p.se)}`).reverse();
+  s+=`<polygon points="${up.concat(dn).join(' ')}" fill="var(--acc)" opacity=".13"/>`;
+  s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(medOf())}" y2="${Y(medOf())}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".5"/>`;
+  s+=`<polyline points="${pts.map((p,i)=>`${X(i)},${Y(p.th)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=rs.map((r,i)=>`<circle cx="${X(i+1)}" cy="${Y(r.b)}" r="4" fill="${r.ok?'var(--ink)':'var(--card)'}" stroke="var(--ink)" stroke-width="1.6"><title>Question ${i+1}: difficulty ${r.b}, ${r.ok?'correct':'missed'}</title></circle>`).join('');
+  const lx=Math.min(w-m.r-4,X(n)),ly=Y(medOf())-6;
+  s+=`<text x="${lx}" y="${ly}" text-anchor="end" font-size="13" fill="var(--mute)">${esc(gLab())}</text>`;
+  svg.innerHTML=s;
+}
+
+/* ---------- events ---------- */
+$('#setup').addEventListener('submit',begin);
+document.querySelectorAll('input[name=src]').forEach(r=>r.addEventListener('change',paintSrc));
+$('#qbody').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)});
+$('#nextBtn').addEventListener('click',submit);
+document.addEventListener('keydown',e=>{
+  if(st.phase!=='test'||!$('#modal').hidden||e.target.closest('input,select,textarea'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
+  if(i>=0&&st.cur){choose(i);e.preventDefault()}
+  else if(k==='enter'&&st.sel!=null&&!e.target.closest('.opt,button:not(#nextBtn)')){submit();e.preventDefault()}
+});
+$('#endBtn').addEventListener('click',()=>{
+  const n=st.resp.length;
+  $('#mP').textContent=n>=5?`Your score will be based on the ${n} questions you've answered. The range will be wider than a full test.`:`You've answered ${n} question${n===1?'':'s'}. At least 5 are needed for a score, so this test will be discarded.`;
+  $('#mYes').textContent=n>=5?'End and see score':'Discard test';
+  $('#modal').hidden=false;$('#mNo').focus();
+});
+$('#mNo').addEventListener('click',()=>{$('#modal').hidden=true});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').hidden=true});
+$('#mYes').addEventListener('click',()=>{$('#modal').hidden=true;if(st.resp.length>=5)finish();else{st.gen++;st.phase='start';st.cur=null;screen('start')}});
+$('#againBtn').addEventListener('click',()=>{st.phase='start';screen('start');paintSrc();demo()});
+$('#retakeBtn').addEventListener('click',()=>start2(st.subj,st.grade,st.len,st.src));
+$('#copyBtn').addEventListener('click',async()=>{
+  const sj=SUBJ[st.subj];
+  const lines=[`${sj.name}: RIT ${Math.round(st.th)} (range ${Math.round(st.th-st.se)}–${Math.round(st.th+st.se)})`,`${st.grade?'Grade '+GL[st.grade]:'Kindergarten'} · ${st.resp.length} questions, ${st.resp.filter(r=>r.ok).length} correct`];
+  for(const s of sj.strands){const sub=st.resp.filter(r=>r.strand===s);if(sub.length){const e=est(sub,st.mu);lines.push(`${s}: ${Math.round(e.th-e.se)}–${Math.round(e.th+e.se)}`)}}
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('#copyBtn').textContent='Copied'}catch(_){$('#copyBtn').textContent='Copy not allowed here'}
+  setTimeout(()=>{$('#copyBtn').textContent='Copy summary'},2000);
+});
+const gro=new ResizeObserver(()=>{
+  if(st.phase==='test')paintRit();
+  if(st.phase==='done'){gauge($('#finG'),{th:st.th,se:st.se,med:medOf(),glab:gLab(),gshort:st.grade?'G'+GL[st.grade]:'K',start:st.mu});traj($('#traj'))}
+  if(st.phase==='start')demo();
+});
+['#gauge','#finG','#traj','#demoG'].forEach(s=>gro.observe($(s)));
+
+function demo(){gauge($('#demoG'),{th:212,se:4,med:216,glab:'Gr 5 typical',gshort:'G5',start:216})}
+
+/* ---------- AI availability ---------- */
+const aiP=(async()=>{try{const u=window.claude&&window.claude.use;S=u?(await window.claude.use('sample'))||null:null}catch(_){S=null}aiState=S?'ready':'off';paintSrc();return S})();
+
+/* ---------- boot / restore ---------- */
+function boot(data){
+  window.claude?.hot?.snapshot?.(()=>st);
+  demo();paintSrc();
+  if(data&&data.phase&&data.phase!=='start'){
+    st={...st,...data};
+    if(st.phase==='test'){screen('test');paintRit();tick();if(st.cur)show(st.cur);else next()}
+    else if(st.phase==='done'){screen('done');renderDone()}
+  }
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

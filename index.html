@@ -71,6 +71,13 @@ select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:1
 .go:hover{filter:brightness(1.07)}
 .go:disabled{opacity:.6;cursor:wait}
 .fine{font-size:13px;color:var(--mute);margin:12px 0 0}
+.keybox{margin-top:12px;display:grid;gap:8px}
+.keybox>label{font-weight:700;font-size:14px}
+#apiKey{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.keybox .fine{margin:0}
+.setup a{color:var(--acc)}
 
 .info{padding-block:clamp(32px,5vw,64px)}
 .info .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
@@ -280,6 +287,12 @@ details.ri summary::-webkit-details-marker{display:none}
             <label><input type="radio" name="src" id="srcBank" value="bank">Built-in set</label>
           </div>
           <div class="srcnote" id="srcNote">Checking whether AI questions are available…</div>
+          <div class="keybox" id="keyBox" hidden>
+            <label for="apiKey">Anthropic API key</label>
+            <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+            <label class="chk"><input type="checkbox" id="keyRem">Remember on this device</label>
+            <p class="fine">The key stays in this browser and is sent only to Anthropic's API. Questions are written by Claude Opus 5.5 and billed to your Anthropic account. Get a key at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>.</p>
+          </div>
         </fieldset>
         <button class="go" id="goBtn" type="submit">Begin test</button>
         <p class="fine">About 40 to 60 minutes for 40 questions. Scores use a RIT-style Rasch scale; typical grade scores are approximate and for orientation only.</p>
@@ -561,6 +574,8 @@ const GUIDE={
 235–250: grades 9–11 (rhetoric, nuanced inference, advanced vocabulary, modifiers, agreement)
 250–285: advanced high school and college (complex argument, subtle tone, sophisticated diction, parallelism and style)`
 };
+const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.14.0/+esm',MODEL='claude-opus-5-5';
+let apiKey='',client=null;try{apiKey=localStorage.getItem('testly.key')||''}catch(_){}
 let S=null,aiState='checking',inClaude=false,aiDown='',fails=0,backoff=0;const reqs=new Set();
 function aiPrompt(specs){
   const sj=SUBJ[st.subj],rd=st.subj==='read';
@@ -585,13 +600,22 @@ Rules:
 Return only JSON in this shape:
 {"items":[{"strand":"...","passage":null,"stem":"...","choices":["correct","wrong","wrong","wrong"],"explanation":"...","skill":"..."}]}`;
 }
+const SCHEMA={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['strand','passage','stem','choices','explanation','skill'],properties:{strand:{type:'string'},passage:{anyOf:[{type:'string'},{type:'null'}]},stem:{type:'string'},choices:{type:'array',items:{type:'string'}},explanation:{type:'string'},skill:{type:'string'}}}}}};
+async function askAPI(prompt){
+  if(!client){const {default:Anthropic}=await import(SDK_URL);client=new Anthropic({apiKey,dangerouslyAllowBrowser:true})}
+  const r=await client.beta.messages.create({model:MODEL,max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content:prompt}]});
+  if(r.stop_reason==='refusal')throw new Error('declined');
+  if(r.stop_reason==='max_tokens')throw new Error('cut off');
+  return JSON.parse(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''));
+}
 async function askAI(prompt){
+  if(!S)return askAPI(prompt);
   if(typeof S.json==='function')return await S.json(prompt,{modelTier:'default'});
   const r=await S(prompt,{modelTier:'default'});const t=r.text||'';
   return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
 }
 const okItem=x=>x&&typeof x.stem==='string'&&x.stem.trim()&&x.stem.length<1500&&Array.isArray(x.choices)&&x.choices.length===4&&x.choices.every(c=>typeof c==='string'&&c.trim()&&c.length<400)&&new Set(x.choices.map(c=>c.trim().toLowerCase())).size===4&&(x.passage==null||typeof x.passage==='string');
-const useAI=()=>st.src==='ai'&&!!S&&!aiDown;
+const useAI=()=>st.src==='ai'&&(!!S||!!apiKey)&&!aiDown;
 function strandOrder(){
   const sj=SUBJ[st.subj].strands,cnt=Object.fromEntries(sj.map(s=>[s,0]));
   for(const r of st.resp)cnt[r.strand]++;for(const p of st.pool)cnt[p.strand]++;if(st.cur)cnt[st.cur.strand]++;
@@ -612,8 +636,10 @@ function request(center){
   }).catch(e=>{
     if(gen!==st.gen)return;
     const c=e&&e.code;
+    const sc=e&&e.status;
     if(c==='not_granted'){aiDown='AI questions were not allowed, so the built-in set is being used.'}
-    else if(c==='rate_limited'){backoff=Date.now()+30000}
+    else if(sc===401||sc===403){aiDown='Anthropic didn\'t accept that API key, so the built-in set is being used. Check the key and try again.'}
+    else if(c==='rate_limited'||sc===429||sc===529){backoff=Date.now()+30000}
     else if(++fails>=3){aiDown='AI questions stopped responding, so the built-in set is being used.'}
     paintSrc();
   }).finally(()=>reqs.delete(p));
@@ -674,7 +700,9 @@ function screen(n){
 function paintSrc(){
   const n=$('#srcNote');if(!n)return;
   n.classList.remove('warn');
+  $('#keyBox').hidden=aiState==='checking'||!!S||inClaude||!$('#srcAI').checked;
   if(aiState==='checking')n.textContent='Checking whether AI questions are available…';
+  else if(!S&&!inClaude){if(!$('#srcAI').checked)n.textContent='Uses a built-in generator for math and a fixed passage set for reading.';else if(aiDown){n.textContent=aiDown;n.classList.add('warn')}else n.textContent=apiKey?'Claude writes each question for your current level, using your API key.':'Add an Anthropic API key to have Claude write the questions. Without one, the built-in set is used.'}
   else if(!S){n.textContent=inClaude?'This Claude window didn\'t give Testly access to AI. Reload the page, or open its link on claude.ai in a browser. Until then the built-in set is used.':'AI questions only work when Testly is opened from its Claude artifact link. Here the built-in set is used.';n.classList.add('warn')}
   else if(aiDown){n.textContent=aiDown;n.classList.add('warn')}
   else n.textContent=$('#srcAI').checked?'Claude writes each question for your current level. You may be asked to allow this once.':'Uses a built-in generator for math and a fixed passage set for reading.';
@@ -798,7 +826,7 @@ async function start2(sj,g,len,src){
   $('#goBtn').disabled=false;$('#goBtn').textContent='Begin test';
   const mu=SUBJ[sj].med[g];
   st={...st,phase:'test',subj:sj,grade:g,len,src,mu,th:mu,se:PSD,resp:[],cur:null,sel:null,pool:[],gen:st.gen+1,t0:Date.now(),t1:0};
-  fails=0;backoff=0;if(aiDown&&src==='ai'&&S)aiDown='';
+  fails=0;backoff=0;if(aiDown&&src==='ai'&&(S||apiKey))aiDown='';
   screen('test');paintRit();tick();
   next(true);
 }
@@ -907,6 +935,11 @@ const gro=new ResizeObserver(()=>{
 });
 ['#gauge','#finG','#traj','#demoG'].forEach(s=>gro.observe($(s)));
 
+const keyIn=$('#apiKey'),keyRem=$('#keyRem');
+function saveKey(){try{if(keyRem.checked&&apiKey)localStorage.setItem('testly.key',apiKey);else localStorage.removeItem('testly.key')}catch(_){}}
+if(apiKey){keyIn.value=apiKey;keyRem.checked=true}
+keyIn.addEventListener('input',()=>{apiKey=keyIn.value.trim();client=null;aiDown='';fails=0;saveKey();paintSrc()});
+keyRem.addEventListener('change',saveKey);
 function demo(){gauge($('#demoG'),{th:212,se:4,med:216,glab:'Gr 5 typical',gshort:'G5',start:216})}
 
 /* ---------- AI availability ---------- */

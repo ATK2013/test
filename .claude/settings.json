@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push -u origin claude/*)",
+      "Bash(gh api repos/ATK2013/test/pulls *)",
+      "Bash(gh api -X PUT repos/ATK2013/test/pulls/*)"
+    ]
+  }
+}

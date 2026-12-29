@@ -27,7 +27,7 @@ claude-header{display:flex;align-items:center;gap:14px;min-height:56px;padding:8
 .brand svg{flex:none}
 .hsp{flex:1}
 #hstat{font-size:14px;color:#c9d3ec;white-space:nowrap;font-variant-numeric:tabular-nums}
-.hbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;min-height:40px;padding:0 14px;font-weight:500;font-size:14px}
+.hbtn{white-space:nowrap;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;min-height:40px;padding:0 14px;font-weight:500;font-size:14px}
 .hbtn:hover{background:rgba(255,255,255,.1)}
 .prog{height:4px;background:var(--line)}
 .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s ease}
@@ -195,6 +195,75 @@ details.ri summary::-webkit-details-marker{display:none}
 .rb .ex{margin:0;color:var(--mute);font-size:15px}
 .note{font-size:13px;color:var(--mute)}
 
+/* battle */
+.bband{border-bottom:1px solid var(--line);padding-block:clamp(24px,4vw,40px)}
+.bband .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:center}
+.bband h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.bband p{margin:0;color:var(--mute)}
+.mss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms{border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:3px}
+.ms span{font-size:13px;color:var(--mute);font-weight:700}
+.ms b{font:800 30px/1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.ms small{font-size:12px;color:var(--mute)}
+.bgo{min-height:52px;padding:0 24px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 18px/1 "Red Hat Display",sans-serif;white-space:nowrap}
+.bgo:hover{filter:brightness(1.07)}
+.bgo:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.bwrap{display:grid;gap:16px;max-width:1000px;padding-block:clamp(18px,3vw,32px) 48px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+.pl{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;gap:4px;align-content:start}
+.pl.me{border-color:var(--acc)}
+.pl.op{text-align:end}
+.pn{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pl.op .pr{justify-content:flex-end}
+.pr b{font:800 clamp(38px,6vw,56px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pr em{font-style:normal;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.pr em.up{color:var(--ink)}.pr em.dn{color:var(--acc)}
+.ps{font-size:13px;color:var(--mute)}
+.vsx{display:grid;place-items:center;font:800 18px/1 "Red Hat Display",sans-serif;color:var(--mute);padding-inline:4px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px 2px}
+#bG{width:100%;height:92px;display:block;overflow:visible}
+.bpanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);display:grid;gap:18px}
+.bpanel h2{font-size:clamp(22px,2.6vw,26px)}
+.bpanel>p{margin:0;color:var(--mute)}
+.bset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.bset fieldset{margin:0}
+.tin{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.bopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bopt{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start}
+.bopt h3{font-size:19px}
+.bopt p{margin:0;color:var(--mute);font-size:14px}
+.jrow{display:flex;gap:8px}
+.jrow input{flex:1;width:0;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font:700 20px/1 "Red Hat Display",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.jrow input::placeholder{letter-spacing:.04em;font-weight:500;font-size:16px}
+.code{font:800 clamp(44px,8vw,64px)/1 "Red Hat Display",sans-serif;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.brow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bstat{margin:0;font-size:14px;color:var(--mute);min-height:1.4em}
+.bstat.warn{color:var(--acc)}
+.bstat:empty{display:none}
+.need{margin:0;padding:12px 14px;border-radius:10px;background:var(--accs);color:var(--ink);font-size:14px}
+.tbar{height:4px;background:var(--line)}
+.tbar i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:0 0}
+.btime{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.opt:disabled{cursor:default}
+.opt:disabled:hover{border-color:var(--line)}
+.opt.c,.opt.c:disabled:hover{border-color:var(--ink);border-width:2.5px}
+.opt.w,.opt.w:disabled:hover{border-color:var(--acc)}
+.opt .tg{display:inline-block;font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);margin-inline-start:8px;white-space:nowrap}
+.opt.w .tg{background:var(--accs);color:var(--acc)}
+.ban{border-radius:16px;padding:18px 22px;background:var(--band);color:#fff;display:grid;gap:12px}
+.ban .bh{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.ban .bh b{font:800 clamp(30px,4.5vw,44px)/1 "Red Hat Display",sans-serif}
+.ban .bh span{color:#d3dbf0;font-size:17px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.who div{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;font-size:15px;color:#d3dbf0;font-variant-numeric:tabular-nums}
+.who div b{color:#fff;display:block;font-size:15px}
+.ban .ex{margin:0;color:#d3dbf0;font-size:15px}
+.ban .brow button{min-height:46px;padding:0 18px;border-radius:10px;font-weight:700;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff}
+.ban .brow button.pri{background:var(--acc);border-color:var(--acc)}
+.ban .brow button:disabled{opacity:.45;cursor:not-allowed}
+.ban .brow span{color:#d3dbf0;font-size:14px}
+
 @media (max-width:980px){
   .tgrid{grid-template-columns:minmax(0,1fr)}
   .rail{order:-1;position:sticky;top:0;z-index:3;grid-template-columns:auto minmax(0,1fr);column-gap:16px;padding:10px 14px;border-radius:0 0 14px 14px;margin-inline:calc(-1 * max(16px,4vw));border-inline:0;border-top:0}
@@ -205,7 +274,8 @@ details.ri summary::-webkit-details-marker{display:none}
   .tgrid{padding-top:0}
 }
 @media (max-width:820px){
-  .hero .wrap,.rhero .wrap,.two,.info .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap,.rhero .wrap,.two,.info .wrap,.bband .wrap{grid-template-columns:minmax(0,1fr)}
+  .bband .bgo{justify-self:start}
   .qbody.hasp{grid-template-columns:minmax(0,1fr)}
   .psg{max-height:none}
 }
@@ -215,6 +285,10 @@ details.ri summary::-webkit-details-marker{display:none}
   .next{flex:1}
   .brand .bt{display:none}
   .gr,.glab{grid-template-columns:5.2em minmax(0,1fr) 2.4em}
+  .bset,.bopts,.who,.mss{grid-template-columns:minmax(0,1fr)}
+  .vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .vsx{display:none}
+  .pl{padding:12px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -224,6 +298,8 @@ details.ri summary::-webkit-details-marker{display:none}
   <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="10" y="2" width="6" height="22" rx="3" fill="rgba(255,255,255,.25)"/><rect x="10" y="9" width="6" height="8" rx="3" fill="#ff4f8b"/><path d="M18 13l6-4v8z" fill="#fff"/></svg><span class="bt">Testly</span></div>
   <div class="hsp"></div>
   <span id="hstat"></span>
+  <button class="hbtn" id="battleBtn" type="button">Battle a friend</button>
+  <button class="hbtn" id="leaveBtn" type="button" hidden>Leave battle</button>
   <button class="hbtn" id="endBtn" type="button" hidden>End test</button>
 </claude-header>
 <div class="prog" id="prog" hidden><i id="progI"></i></div>
@@ -287,6 +363,17 @@ details.ri summary::-webkit-details-marker{display:none}
     </div>
   </div>
 
+  <div class="bband">
+    <div class="wrap">
+      <div>
+        <h2>Battle a friend</h2>
+        <p>One question, head to head, on two devices. Each of you sees the other's RIT. Answer correctly, and faster if you both get it right, to win RIT from your opponent. Your score starts from your last test in that subject.</p>
+      </div>
+      <div class="mss" id="myScores"></div>
+      <button class="bgo" id="battleStart" type="button">Start a battle</button>
+    </div>
+  </div>
+
   <div class="info">
     <div class="wrap">
       <div>
@@ -326,6 +413,42 @@ details.ri summary::-webkit-details-marker{display:none}
   </div>
 </section>
 
+<!-- BATTLE -->
+<section id="battle" hidden>
+  <div class="wrap bwrap">
+    <div class="vs">
+      <div class="pl me"><span class="pn" id="bMeN">You</span><div class="pr"><b id="bMeR">—</b><em id="bMeD"></em></div><span class="ps" id="bMeS"></span></div>
+      <div class="vsx" aria-hidden="true">VS</div>
+      <div class="pl op"><span class="pn" id="bOpN">No opponent yet</span><div class="pr"><em id="bOpD"></em><b id="bOpR">—</b></div><span class="ps" id="bOpS"></span></div>
+    </div>
+    <div class="gcard"><svg id="bG" role="img" aria-label="Both players' RIT scores"></svg></div>
+
+    <div class="bpanel" id="bLobby">
+      <div class="bset">
+        <div><label for="bName"><b>Your name</b></label><input class="tin" id="bName" maxlength="24" placeholder="Player" autocomplete="nickname" style="margin-top:8px"></div>
+        <fieldset>
+          <legend>Subject</legend>
+          <div class="seg">
+            <label><input type="radio" name="bsubj" id="bSubjMath" value="math" checked>Mathematics</label>
+            <label><input type="radio" name="bsubj" id="bSubjRead" value="read">Reading</label>
+          </div>
+        </fieldset>
+      </div>
+      <div id="bDyn"></div>
+      <p class="bstat" id="bStat" aria-live="polite"></p>
+    </div>
+
+    <div class="ban" id="bRes" hidden aria-live="polite"></div>
+
+    <div class="qcard" id="bQ" hidden>
+      <div class="qmeta"><b id="bQn">Battle question</b><span class="chip" id="bQs"></span><span class="qsrc"><span id="bOpSt"></span> · <span class="btime" id="bTime"></span></span></div>
+      <div class="tbar"><i id="bTbar"></i></div>
+      <div class="qbody" id="bQb"></div>
+      <div class="qfoot"><span class="hint" id="bHint">Your first tap locks in your answer. Keys 1–4 also work. Correct wins; if you're both correct, faster wins.</span></div>
+    </div>
+  </div>
+</section>
+
 <!-- RESULTS -->
 <section id="done" hidden>
   <div class="rhero">
@@ -339,6 +462,7 @@ details.ri summary::-webkit-details-marker{display:none}
           <button type="button" class="pri" id="againBtn">Take another test</button>
           <button type="button" id="retakeBtn">Retake with same settings</button>
           <button type="button" id="copyBtn">Copy summary</button>
+          <button type="button" id="battleDone">Battle a friend</button>
         </div>
       </div>
       <div class="rg">
@@ -681,9 +805,11 @@ async function getItem(){
 
 /* ---------- screens ---------- */
 function screen(n){
-  for(const id of ['start','test','done'])$('#'+id).hidden=id!==n;
+  for(const id of ['start','test','done','battle'])$('#'+id).hidden=id!==n;
   $('#endBtn').hidden=n!=='test';$('#prog').hidden=n!=='test';
+  $('#battleBtn').hidden=n==='test'||n==='battle';$('#leaveBtn').hidden=n!=='battle';
   if(n!=='test')$('#hstat').textContent='';
+  if(n==='start')paintMine();
   window.scrollTo(0,0);
 }
 function paintSrc(){
@@ -820,7 +946,7 @@ async function start2(sj,g,len,src){
 }
 function finish(){
   st.gen++;st.phase='done';st.cur=null;st.t1=Date.now();
-  screen('done');renderDone();
+  recordTest();screen('done');renderDone();
 }
 function tick(){
   if(st.phase!=='test')return;
@@ -840,7 +966,8 @@ function renderDone(){
   let ci=0;med.forEach((m,i)=>{if(Math.abs(m-th)<Math.abs(med[ci]-th))ci=i});
   const diff=Math.round(th-med[st.grade]);
   const near=th<med[0]-8?'below the typical kindergarten score':th>med[12]+6?'above the typical grade 12 score':`closest to the typical mid-year score for ${gname(ci)}`;
-  $('#rSum').textContent=`Your score is ${near}, and ${diff===0?'right at':Math.abs(diff)+' points '+(diff>0?'above':'below')} the approximate typical score for ${gname(st.grade)}.${rs.length<st.len?' The test ended early, so the range is wider.':''}`;
+  const saved=RT[st.subj]&&RT[st.subj].at===st.t1;
+  $('#rSum').textContent=(saved?`This is now your ${st.subj==='math'?'math':'reading'} score for battles. `:'')+`Your score is ${near}, and ${diff===0?'right at':Math.abs(diff)+' points '+(diff>0?'above':'below')} the approximate typical score for ${gname(st.grade)}.${rs.length<st.len?' The test ended early, so the range is wider.':''}`;
   requestAnimationFrame(()=>{
     gauge($('#finG'),{th,se,med:med[st.grade],glab:gLab(),gshort:st.grade?'G'+GL[st.grade]:'K',start:st.mu});
     traj($('#traj'));
@@ -886,12 +1013,376 @@ function traj(svg){
   svg.innerHTML=s;
 }
 
+/* ---------- saved RIT scores (used for battles) ---------- */
+const RK='testly.scores';
+const okR=x=>typeof x==='number'&&isFinite(x)&&x>=100&&x<=350?Math.round(x):null;
+let RT=(()=>{try{const v=JSON.parse(localStorage.getItem(RK)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(_){return {}}})();
+function saveRT(){try{localStorage.setItem(RK,JSON.stringify(RT))}catch(_){}}
+const myR=s=>RT[s]?okR(RT[s].r):null;
+const sname=s=>s==='math'?'math':'reading';
+function recordTest(){
+  if(st.resp.length<5)return;
+  const o=RT[st.subj]||{};
+  RT[st.subj]={w:o.w|0,l:o.l|0,d:o.d|0,r:Math.round(st.th),test:Math.round(st.th),at:st.t1};saveRT();
+}
+function recLine(s){
+  const o=RT[s];if(!o||myR(s)==null)return 'No test yet';
+  const n=(o.w|0)+(o.l|0)+(o.d|0),x=myR(s)-o.test;
+  return n?`${o.w|0} won · ${o.l|0} lost${x?` · ${x>0?'+':'−'}${Math.abs(x)} from battles`:''}`:'From your last test';
+}
+function paintMine(){
+  $('#myScores').innerHTML=['math','read'].map(s=>`<div class="ms"><span>${s==='math'?'Math RIT':'Reading RIT'}</span><b>${myR(s)??'—'}</b><small>${esc(recLine(s))}</small></div>`).join('');
+}
+
+/* ---------- battle: two players, one question, peer-to-peer ---------- */
+const PEER_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PEER_SRI='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
+let peerP=null;
+function loadPeer(){
+  return peerP=peerP||new Promise((res,rej)=>{
+    if(window.Peer)return res(window.Peer);
+    const s=document.createElement('script');s.src=PEER_URL;s.integrity=PEER_SRI;s.crossOrigin='anonymous';
+    s.onload=()=>window.Peer?res(window.Peer):rej(new Error('missing'));
+    s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);
+  }).catch(e=>{peerP=null;throw e});
+}
+const CA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const mkCode=()=>Array.from({length:5},()=>CA[Math.floor(Math.random()*CA.length)]).join('');
+const pid=c=>'testly-battle-'+c.toLowerCase();
+const K=6;
+const clampR=x=>clamp(Math.round(x),100,350);
+const rDelta=(w,l)=>Math.max(1,Math.round(K*(1-1/(1+Math.exp(-(w-l)/10)))));
+let B={tok:0,stage:'idle',host:false,peer:null,conn:null,code:'',subj:'math',op:null,round:0,item:null,secs:60,t0:0,mine:null,theirs:null,res:null,seen:new Set(),timer:0,fb:0,jt:0,dl:null,pre:''};
+const bName=()=>(RT.name||'').trim().slice(0,24)||'Player';
+const opName=()=>B.op?B.op.name:'Your opponent';
+const cleanName=x=>(typeof x==='string'?x.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,24):'')||'Player';
+function send(m){try{if(B.conn&&B.conn.open)B.conn.send(m)}catch(_){}}
+function hello(){send({t:'hi',name:bName(),rit:{math:myR('math'),read:myR('read')},subj:B.host?B.subj:undefined})}
+function bStat(t,warn){const e=$('#bStat');e.textContent=t||'';e.classList.toggle('warn',!!warn)}
+function stopTimers(){clearInterval(B.timer);clearTimeout(B.fb);clearTimeout(B.jt)}
+function beat(tok){
+  clearInterval(B.hb);B.seenAt=Date.now();
+  B.hb=setInterval(()=>{
+    if(tok!==B.tok){return}
+    if(Date.now()-B.seenAt>45000){lost();return}
+    send({t:'ping'});
+  },3000);
+}
+function teardown(){
+  stopTimers();
+  const c=B.conn,p=B.peer;clearInterval(B.hb);
+  if(c&&c.open){try{c.send({t:'bye'})}catch(_){}}
+  B={...B,tok:B.tok+1,stage:'idle',host:false,peer:null,conn:null,code:'',op:null,item:null,mine:null,theirs:null,res:null,dl:null};
+  try{c&&c.close()}catch(_){}try{p&&p.destroy()}catch(_){}
+}
+function netMsg(t){
+  if(t==='browser-incompatible')return 'This browser can\'t make the direct connection a battle needs. Try a recent Chrome, Edge, Safari or Firefox.';
+  return 'Couldn\'t reach the battle server. Check your internet connection and try again.';
+}
+function fail(msg){teardown();paintBattle();bStat(msg,true)}
+function lost(){
+  const n=opName();B.conn=null;teardown();paintBattle();
+  bStat(`${n} left the battle. Start a new battle or join another.`,true);
+}
+
+function openBattle(code){
+  st.gen++;st.cur=null;st.phase='battle';
+  screen('battle');
+  $('#bName').value=RT.name||'';
+  B.pre=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+  if(B.stage==='idle'){const s=myR('math')==null&&myR('read')!=null?'read':B.subj;B.subj=s}
+  paintBattle();
+  if(B.pre&&B.stage==='idle')$('#bJoinCode')?.focus();
+}
+function leaveBattle(){
+  teardown();st.phase='start';screen('start');paintSrc();demo();
+}
+
+async function create(){
+  teardown();const tok=B.tok;B.stage='busy';B.host=true;paintBattle();bStat('Creating a battle…');
+  let Peer;try{Peer=await loadPeer()}catch(_){if(tok===B.tok)fail('Couldn\'t load the battle connection. Check your internet connection and try again.');return}
+  for(let i=0;i<4&&tok===B.tok;i++){
+    const code=mkCode(),p=new Peer(pid(code));
+    const r=await new Promise(res=>{p.on('open',()=>res('ok'));p.on('error',e=>res(e&&e.type||'error'))});
+    if(tok!==B.tok){try{p.destroy()}catch(_){}return}
+    if(r==='ok'){B.peer=p;B.code=code;break}
+    try{p.destroy()}catch(_){}
+    if(r!=='unavailable-id')return fail(netMsg(r));
+  }
+  if(!B.peer)return fail('Couldn\'t create a battle code. Try again.');
+  B.peer.on('connection',c=>{
+    if(tok!==B.tok)return;
+    if(B.conn){c.on('open',()=>{try{c.send({t:'full'})}catch(_){}setTimeout(()=>{try{c.close()}catch(_){}},800)});return}
+    B.conn=c;attach(c,tok);
+  });
+  B.peer.on('error',e=>{if(tok===B.tok&&B.stage==='wait')bStat(netMsg(e&&e.type),true)});
+  B.peer.on('disconnected',()=>{if(tok===B.tok&&B.stage==='wait'){try{B.peer.reconnect()}catch(_){}}});
+  B.stage='wait';paintBattle();bStat('');
+}
+async function join(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5){bStat('Enter the 5-character code from your friend.',true);$('#bJoinCode')?.focus();return}
+  teardown();const tok=B.tok;B.stage='busy';B.host=false;B.code=code;B.pre=code;paintBattle();bStat(`Connecting to battle ${code}…`);
+  let Peer;try{Peer=await loadPeer()}catch(_){if(tok===B.tok)fail('Couldn\'t load the battle connection. Check your internet connection and try again.');return}
+  if(tok!==B.tok)return;
+  const p=new Peer();B.peer=p;
+  const r=await new Promise(res=>{p.on('open',()=>res('ok'));p.on('error',e=>res(e&&e.type||'error'))});
+  if(tok!==B.tok)return;
+  if(r!=='ok')return fail(netMsg(r));
+  p.on('error',e=>{if(tok===B.tok&&!(B.conn&&B.conn.open))fail(e&&e.type==='peer-unavailable'?`No battle found with code ${code}. Check the code, and that your friend still has the battle open.`:netMsg(e&&e.type))});
+  const c=p.connect(pid(code),{reliable:true});B.conn=c;attach(c,tok);
+  B.jt=setTimeout(()=>{if(tok===B.tok&&!(B.conn&&B.conn.open))fail(`Couldn't connect to battle ${code}. Some networks block direct connections between devices; try another network if this keeps happening.`)},20000);
+}
+function attach(c,tok){
+  c.on('open',()=>{if(tok!==B.tok)return;clearTimeout(B.jt);B.stage='lobby';B.round=0;hello();beat(tok);paintBattle();bStat('')});
+  c.on('data',m=>{if(tok===B.tok){B.seenAt=Date.now();onMsg(m)}});
+  c.on('close',()=>{if(tok===B.tok&&B.conn===c)lost()});
+  c.on('error',()=>{});
+}
+
+const isSubj=x=>x==='math'||x==='read';
+const str=(x,n)=>typeof x==='string'&&x.length<=n?x:null;
+function cleanItem(x){
+  if(!x||typeof x!=='object')return null;
+  const stem=str(x.stem,1500),ch=Array.isArray(x.choices)&&x.choices.length===4&&x.choices.every(c=>str(c,400)!=null)?x.choices.slice():null;
+  if(!stem||!ch||!Number.isInteger(x.ans)||x.ans<0||x.ans>3)return null;
+  return {stem,choices:ch,ans:x.ans,passage:str(x.passage,3000)||null,ex:str(x.ex,600)||'',strand:str(x.strand,60)||'',skill:str(x.skill,60)||'',b:okR(x.b)};
+}
+const cleanPick=x=>Number.isInteger(x)&&x>=0&&x<=3?x:null;
+const cleanMs=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x<=600000?Math.round(x):null;
+function onMsg(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='full'){fail('That battle already has two players.');return}
+  if(m.t==='bye'){lost();return}
+  if(m.t==='hi'){
+    const r=m.rit||{};
+    B.op={name:cleanName(m.name),rit:{math:okR(r.math),read:okR(r.read)}};
+    if(!B.host&&isSubj(m.subj))B.subj=m.subj;
+    paintBattle();return;
+  }
+  if(m.t==='subj'&&!B.host&&isSubj(m.subj)){B.subj=m.subj;if(B.stage==='res'){B.stage='lobby';B.dl=null}paintBattle();return}
+  if(m.t==='q'&&!B.host&&Number.isInteger(m.round)&&isSubj(m.subj)){
+    const it=cleanItem(m.item);if(!it)return;
+    B.subj=m.subj;startRound(m.round,it,clamp(+m.secs||60,20,180));return;
+  }
+  if(m.t==='lock'&&!B.host&&B.stage==='q'&&m.round===B.round){B.theirs={locked:true};paintWait();return}
+  if(m.t==='a'&&B.host&&B.stage==='q'&&m.round===B.round&&!B.theirs){B.theirs={pick:cleanPick(m.pick),ms:cleanMs(m.ms)};paintWait();resolve();return}
+  if(m.t==='r'&&!B.host&&m.round===B.round&&(B.stage==='q'||B.stage==='res')&&m.res&&typeof m.res==='object'){
+    const x=m.res,h=x.h||{},g=x.g||{};
+    const v={me:{pick:cleanPick(g.pick),ms:cleanMs(g.ms)},them:{pick:cleanPick(h.pick),ms:cleanMs(h.ms)},win:x.win==='g'?'me':x.win==='h'?'them':null,delta:clamp(+x.delta|0,0,50),myNew:okR(x.gr),theirNew:okR(x.hr)};
+    if(B.mine)v.me=B.mine;
+    applyResult(v);return;
+  }
+}
+
+function battleItem(subj,tgt){
+  tgt=clamp(Math.round(tgt),140,285);
+  const strand=pick(SUBJ[subj].strands);let it=null;
+  if(subj==='math'){for(let i=0;i<8;i++){it=genMath(tgt,strand);if(!B.seen.has(it.stem))break}}
+  else{
+    let c=BANK.filter(x=>!B.seen.has(x.stem));if(c.length<4){B.seen.clear();c=BANK}
+    it={...c.map(x=>[x,Math.abs(x.b-tgt)+(x.strand===strand?0:4)+Math.random()*5]).sort((a,b)=>a[1]-b[1])[0][0]};
+  }
+  B.seen.add(it.stem);
+  return prep(it);
+}
+function hostNext(){
+  if(!B.host||!(B.conn&&B.conn.open)||!(B.stage==='lobby'||B.stage==='res'))return;
+  const a=myR(B.subj),b=B.op&&B.op.rit[B.subj];if(a==null||b==null)return;
+  const it=battleItem(B.subj,(a+b)/2+R(-3,3)),secs=it.passage?120:60;
+  B.round++;
+  send({t:'q',round:B.round,subj:B.subj,secs,item:{stem:it.stem,choices:it.choices,ans:it.ans,passage:it.passage||null,ex:it.ex||'',strand:it.strand,skill:it.skill||'',b:it.b}});
+  startRound(B.round,it,secs);
+  B.fb=setTimeout(()=>resolve(true),(secs+8)*1000);
+}
+function startRound(round,it,secs){
+  stopTimers();
+  B.round=round;B.item=it;B.secs=secs;B.mine=null;B.theirs=null;B.res=null;B.stage='q';B.dl=null;
+  B.t0=performance.now();
+  paintBattle();
+  const L='ABCD';
+  $('#bQn').textContent=`Battle question ${round}`;
+  $('#bQs').textContent=it.strand;
+  $('#bQb').className='qbody'+(it.passage?' hasp':'');
+  $('#bQb').innerHTML=(it.passage?`<article class="psg" tabindex="0" aria-label="Passage"><h4>Read the passage</h4>${esc(it.passage)}</article>`:'')+`<div><p class="stem" id="bStem">${esc(it.stem)}</p><div class="opts" role="radiogroup" aria-labelledby="bStem">${it.choices.map((c,i)=>`<button type="button" class="opt" role="radio" aria-checked="false" data-i="${i}"><span class="k">${L[i]}</span><span>${esc(c)}</span></button>`).join('')}</div></div>`;
+  const q=$('#bQ');q.classList.remove('fade');void q.offsetWidth;q.classList.add('fade');
+  $('#bQ .qfoot').hidden=false;
+  paintWait();tickRound();
+  B.timer=setInterval(tickRound,200);
+  window.scrollTo({top:0});
+}
+function tickRound(){
+  if(B.stage!=='q')return;
+  const left=Math.max(0,B.secs-(performance.now()-B.t0)/1000);
+  $('#bTime').textContent=B.mine?'Locked in':`${Math.ceil(left)} s left`;
+  $('#bTbar').style.transform=`scaleX(${left/B.secs})`;
+  if(left<=0&&!B.mine)lock(null);
+}
+function lock(i){
+  if(B.stage!=='q'||B.mine)return;
+  B.mine={pick:i,ms:i==null?null:Math.round(performance.now()-B.t0)};
+  clearInterval(B.timer);
+  document.querySelectorAll('#bQb .opt').forEach(b=>{b.disabled=true;b.setAttribute('aria-checked',String(+b.dataset.i===i))});
+  $('#bTime').textContent=i==null?'Time\'s up':'Locked in';
+  if(B.host){send({t:'lock',round:B.round});resolve()}
+  else send({t:'a',round:B.round,pick:i,ms:B.mine.ms});
+  paintWait();
+}
+function paintWait(){
+  if(B.stage!=='q')return;
+  const n=opName();
+  $('#bOpSt').textContent=B.theirs?`${n} has answered`:`${n} is answering`;
+  $('#bHint').textContent=B.mine?(B.theirs?'Both answers are in. Checking…':`Your answer is locked in. Waiting for ${n}.`):'Your first tap locks in your answer. Keys 1–4 also work. Correct wins; if you\'re both correct, faster wins.';
+}
+function resolve(force){
+  if(!B.host||B.stage!=='q')return;
+  if(!force&&!(B.mine&&B.theirs))return;
+  const h=B.mine||{pick:null,ms:null},g=B.theirs||{pick:null,ms:null},a=B.item.ans,hok=h.pick===a,gok=g.pick===a;
+  let win=null;
+  if(hok&&!gok)win='h';else if(gok&&!hok)win='g';else if(hok&&gok&&h.ms!=null&&g.ms!=null&&h.ms!==g.ms)win=h.ms<g.ms?'h':'g';
+  const h0=myR(B.subj),g0=B.op.rit[B.subj];let d=0,hr=h0,gr=g0;
+  if(win){d=win==='h'?rDelta(h0,g0):rDelta(g0,h0);hr=clampR(h0+(win==='h'?d:-d));gr=clampR(g0+(win==='g'?d:-d))}
+  send({t:'r',round:B.round,res:{h,g,win,delta:d,hr,gr}});
+  applyResult({me:h,them:g,win:win?(win==='h'?'me':'them'):null,delta:d,myNew:hr,theirNew:gr});
+}
+function applyResult(v){
+  stopTimers();
+  const s=B.subj,o=RT[s]||{},m0=myR(s),t0=B.op?B.op.rit[s]:null;
+  if(m0!=null&&v.myNew!=null){
+    RT[s]={...o,r:v.myNew,w:(o.w|0)+(v.win==='me'),l:(o.l|0)+(v.win==='them'),d:(o.d|0)+(!v.win)};saveRT();
+  }
+  if(B.op&&v.theirNew!=null)B.op.rit[s]=v.theirNew;
+  B.dl={me:m0!=null&&v.myNew!=null?v.myNew-m0:0,them:t0!=null&&v.theirNew!=null?v.theirNew-t0:0};
+  v.subj=s;B.res=v;B.stage='res';
+  paintBattle();
+}
+const secTxt=ms=>ms==null?'':(ms/1000).toFixed(1)+' s';
+function pickTxt(p,it){
+  if(p.pick==null)return 'No answer';
+  return `${'ABCD'[p.pick]} · ${p.pick===it.ans?'correct':'wrong'}${p.ms!=null?' · '+secTxt(p.ms):''}`;
+}
+function paintRes(){
+  const v=B.res,it=B.item,n=opName(),s=v.subj;
+  const mok=v.me.pick===it.ans,tok=v.them.pick===it.ans;
+  let head,sub;
+  if(v.win==='me'){head='You win!';sub=`+${v.delta} RIT · your ${sname(s)} RIT is now ${myR(s)}`}
+  else if(v.win==='them'){head=`${n} wins`;sub=`−${v.delta} RIT · your ${sname(s)} RIT is now ${myR(s)}`}
+  else{head='Draw';sub=(mok&&tok?'You both answered correctly in the same time.':'Neither of you answered correctly.')+' No change to either score.'}
+  if(v.win&&mok&&tok)sub=(v.win==='me'?'You were faster. ':`${n} was faster. `)+sub;
+  const ctl=B.host?`<button type="button" class="pri" data-act="next"${canStart()?'':' disabled'}>Next question</button><button type="button" data-act="lobby">Change subject</button>`:`<span>Waiting for ${esc(n)} to start the next question.</span>`;
+  $('#bRes').innerHTML=`<div class="bh"><b>${esc(head)}</b><span>${esc(sub)}</span></div><div class="who"><div><b>You</b>${esc(pickTxt(v.me,it))}</div><div><b>${esc(n)}</b>${esc(pickTxt(v.them,it))}</div></div>${it.ex?`<p class="ex">${esc(it.ex)}</p>`:''}<div class="brow">${ctl}</div>`;
+  document.querySelectorAll('#bQb .opt').forEach(b=>{
+    const i=+b.dataset.i;b.disabled=true;
+    b.classList.toggle('c',i===it.ans);b.classList.toggle('w',i!==it.ans&&(i===v.me.pick||i===v.them.pick));
+    const tags=[i===v.me.pick?'You':'',i===v.them.pick?n:''].filter(Boolean);
+    const sp=b.querySelector('span:last-child');sp.querySelectorAll('.tg').forEach(t=>t.remove());
+    for(const t of tags)sp.insertAdjacentHTML('beforeend',`<i class="tg">${esc(t)}</i>`);
+  });
+  $('#bOpSt').textContent='Answer shown';$('#bTime').textContent=`Correct answer: ${'ABCD'[it.ans]}`;
+  $('#bTbar').style.transform='scaleX(0)';$('#bQ .qfoot').hidden=true;
+}
+function canStart(){return B.host&&!!(B.conn&&B.conn.open)&&myR(B.subj)!=null&&B.op&&B.op.rit[B.subj]!=null}
+function needMsg(){
+  const s=sname(B.subj),me=myR(B.subj)==null,op=B.op&&B.op.rit[B.subj]==null,n=opName();
+  if(me&&op)return `Neither of you has a ${s} RIT yet. Each player needs to take a ${s} test first: battle scores start from your test score.`;
+  if(me)return `You need a ${s} RIT first. Take a ${s} test (it can be the 20-question length); your battle score starts from that score.`;
+  if(op)return `${n} needs a ${s} RIT first: they have to take a ${s} test before you can battle in ${s}.${B.host?' You can switch the subject above.':''}`;
+  return '';
+}
+
+function paintBattle(){
+  if(st.phase!=='battle')return;
+  const s=B.subj,stg=B.stage,live=stg==='q'||stg==='res';
+  $('#bSubjMath').checked=s==='math';$('#bSubjRead').checked=s==='read';
+  const canSubj=!B.op||B.host;
+  document.querySelectorAll('input[name=bsubj]').forEach(r=>r.disabled=!canSubj||live);
+  $('#hstat').textContent=`${s==='math'?'Math':'Reading'} battle${B.round&&B.op?` · Q${B.round}`:''}`;
+  paintVs();
+  $('#bLobby').hidden=live;$('#bQ').hidden=!live;$('#bRes').hidden=stg!=='res';
+  if(stg==='res')paintRes();
+  if(live)return;
+  const d=$('#bDyn'),n=opName();let h='';
+  if(stg==='idle'||stg==='busy'){
+    const dis=stg==='busy'?' disabled':'';
+    h=`<div class="bopts"><div class="bopt"><h3>Start a battle</h3><p>You'll get a code to send to a friend. You choose the subject.</p><button type="button" class="bgo" data-act="create"${dis}>Create battle</button></div><div class="bopt"><h3>Join a battle</h3><p>Enter the code your friend sends you.</p><form class="jrow" data-act="join"><input id="bJoinCode" maxlength="5" placeholder="Code" aria-label="Battle code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(B.pre)}"${dis}><button type="submit" class="btn2 pri"${dis}>Join</button></form></div></div>`;
+    if(myR('math')==null&&myR('read')==null)h=`<p class="need">You don't have a RIT score yet. Battle scores start from your test score, so take a test before your first battle. You can still create or join a battle now.</p>`+h;
+  }else if(stg==='wait'){
+    const link=!inClaude&&/^https?:$/.test(location.protocol);
+    h=`<div class="bopt"><p>Send this code to your friend. They open Testly, choose <b>Battle a friend</b> and enter it.</p><div class="code" id="bCode">${esc(B.code)}</div><div class="brow"><button type="button" class="btn2" data-act="copy">Copy code</button>${link?'<button type="button" class="btn2" data-act="link">Copy invite link</button>':''}<button type="button" class="btn2" data-act="cancel">Cancel</button></div><p class="bstat">Waiting for your friend to join…</p></div>`;
+  }else if(stg==='lobby'){
+    const need=needMsg();
+    h=`<div class="bopt"><h3>${esc(n)} joined</h3><p>${B.host?`Choose a subject, then start. You'll both get the same question, matched to your two scores.`:`${esc(n)} chooses the subject and starts the question. You'll both get the same one.`}</p>${need?`<p class="need">${esc(need)}</p>`:''}<div class="brow">${B.host?`<button type="button" class="bgo" data-act="next"${canStart()?'':' disabled'}>Start question</button>`:''}${myR(B.subj)==null?'<button type="button" class="btn2" data-act="test">Take a test</button>':''}</div>${!B.host&&!need?`<p class="bstat">Waiting for ${esc(n)} to start.</p>`:''}</div>`;
+  }
+  if(d._h!==h){d.innerHTML=h;d._h=h}
+}
+function paintVs(){
+  const s=B.subj,me=myR(s),op=B.op,or=op?op.rit[s]:null,dl=B.stage==='res'&&B.dl;
+  $('#bMeN').textContent=`${bName()} (you)`;
+  $('#bMeR').textContent=me??'—';
+  $('#bMeS').textContent=me==null?`No ${sname(s)} test yet`:`${SUBJ[s].name} RIT · ${recLine(s)}`;
+  $('#bOpN').textContent=op?op.name:B.stage==='wait'?'Waiting for a player':'No opponent yet';
+  $('#bOpR').textContent=op?(or??'—'):'—';
+  $('#bOpS').textContent=op?(or==null?`No ${sname(s)} test yet`:`${SUBJ[s].name} RIT`):'';
+  const dt=(el,x)=>{el.textContent=x?(x>0?'+':'−')+Math.abs(x):'';el.className=x>0?'up':x<0?'dn':''};
+  dt($('#bMeD'),dl?dl.me:0);dt($('#bOpD'),dl?dl.them:0);
+  paintDuel();
+}
+function paintDuel(){
+  const svg=$('#bG'),w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;
+  const s=B.subj,a=myR(s),b=B.op?B.op.rit[s]:null,vals=[a,b].filter(x=>x!=null);
+  let lo=vals.length?Math.floor((Math.min(...vals)-15)/10)*10:140,hi=vals.length?Math.ceil((Math.max(...vals)+15)/10)*10:280;
+  if(hi-lo<50){const m=(hi+lo)/2;lo=Math.floor((m-25)/10)*10;hi=lo+50}
+  const pad=26,X=r=>pad+(clamp(r,lo,hi)-lo)/(hi-lo)*(w-pad*2),Y=46,step=hi-lo>100?20:10;
+  let o=`<rect x="${pad}" y="${Y-4}" width="${w-pad*2}" height="8" rx="4" fill="var(--soft)" stroke="var(--line)"/>`;
+  for(let r=lo;r<=hi;r+=step)o+=`<line x1="${X(r)}" x2="${X(r)}" y1="${Y+4}" y2="${Y+8}" stroke="var(--line)"/><text x="${X(r)}" y="${Y+22}" text-anchor="middle" font-size="12" fill="var(--mute)">${r}</text>`;
+  const pill=(x,up,lab,fill,tc)=>{const tw=Math.min(150,lab.length*7.4+18),px=clamp(x-tw/2,0,w-tw),py=up?Y-34:Y+28;return `<line x1="${x}" x2="${x}" y1="${up?Y-12:Y+4}" y2="${up?Y-4:Y+28}" stroke="${fill}" stroke-width="2"/><circle cx="${x}" cy="${Y}" r="6" fill="${fill}" stroke="var(--card)" stroke-width="2"/><rect x="${px}" y="${py}" width="${tw}" height="22" rx="11" fill="${fill}"/><text x="${px+tw/2}" y="${py+15}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}" font-family="Red Hat Display,sans-serif">${esc(lab)}</text>`};
+  if(b!=null){o+=pill(X(b),false,`${B.op.name.slice(0,14)} ${b}`,'var(--ink)','var(--bg)')}
+  if(a!=null)o+=pill(X(a),true,`You ${a}`,'var(--acc)','#fff');
+  if(!vals.length)o+=`<text x="${w/2}" y="${Y-16}" text-anchor="middle" font-size="13" fill="var(--mute)">Scores appear here once both players have a RIT</text>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o;
+  svg.setAttribute('aria-label',`Your ${sname(s)} RIT ${a??'not set'}; ${B.op?B.op.name:'opponent'} ${b??'not set'}`);
+}
+
+$('#battleBtn').addEventListener('click',()=>openBattle());
+$('#battleStart').addEventListener('click',()=>openBattle());
+$('#battleDone').addEventListener('click',()=>openBattle());
+$('#leaveBtn').addEventListener('click',leaveBattle);
+addEventListener('pagehide',()=>{if(B.conn&&B.conn.open)send({t:'bye'})});
+$('#bName').addEventListener('input',e=>{RT.name=e.target.value.slice(0,24);saveRT();paintVs()});
+$('#bName').addEventListener('change',()=>{if(B.conn&&B.conn.open)hello()});
+document.querySelectorAll('input[name=bsubj]').forEach(r=>r.addEventListener('change',()=>{
+  if(!r.checked)return;B.subj=r.value;
+  if(B.host&&B.conn&&B.conn.open)send({t:'subj',subj:B.subj});
+  paintBattle();
+}));
+$('#bQb').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)lock(+b.dataset.i)});
+$('#battle').addEventListener('submit',e=>{if(e.target.dataset.act==='join'){e.preventDefault();join($('#bJoinCode').value)}});
+$('#battle').addEventListener('input',e=>{if(e.target.id==='bJoinCode'){B.pre=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}});
+$('#battle').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-act]');if(!a||a.tagName==='FORM'||a.disabled)return;
+  const act=a.dataset.act;
+  if(act==='create')create();
+  else if(act==='cancel'){teardown();paintBattle();bStat('')}
+  else if(act==='next')hostNext();
+  else if(act==='lobby'){B.stage='lobby';B.dl=null;paintBattle()}
+  else if(act==='test'){leaveBattle();$('#setup').scrollIntoView({behavior:'smooth'});(B.subj==='math'?$('#subjMath'):$('#subjRead')).checked=true}
+  else if(act==='copy'||act==='link'){
+    const t=act==='copy'?B.code:`${location.origin}${location.pathname}?battle=${B.code}`;
+    try{await navigator.clipboard.writeText(t);a.textContent='Copied'}catch(_){a.textContent='Copy not allowed here'}
+    setTimeout(()=>{a.textContent=act==='copy'?'Copy code':'Copy invite link'},2000);
+  }
+});
+
 /* ---------- events ---------- */
 $('#setup').addEventListener('submit',begin);
 document.querySelectorAll('input[name=src]').forEach(r=>r.addEventListener('change',paintSrc));
 $('#qbody').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)choose(+b.dataset.i)});
 $('#nextBtn').addEventListener('click',submit);
 document.addEventListener('keydown',e=>{
+  if(st.phase==='battle'){
+    if(B.stage!=='q'||B.mine||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
+    if(i>=0){lock(i);e.preventDefault()}return;
+  }
   if(st.phase!=='test'||!$('#modal').hidden||e.target.closest('input,select,textarea'))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
@@ -920,8 +1411,9 @@ const gro=new ResizeObserver(()=>{
   if(st.phase==='test')paintRit();
   if(st.phase==='done'){gauge($('#finG'),{th:st.th,se:st.se,med:medOf(),glab:gLab(),gshort:st.grade?'G'+GL[st.grade]:'K',start:st.mu});traj($('#traj'))}
   if(st.phase==='start')demo();
+  if(st.phase==='battle')paintDuel();
 });
-['#gauge','#finG','#traj','#demoG'].forEach(s=>gro.observe($(s)));
+['#gauge','#finG','#traj','#demoG','#bG'].forEach(s=>gro.observe($(s)));
 
 try{localStorage.removeItem('testly.key')}catch(_){}
 function demo(){gauge($('#demoG'),{th:212,se:4,med:216,glab:'Gr 5 typical',gshort:'G5',start:216})}
@@ -933,6 +1425,10 @@ const aiP=(async()=>{try{const u=window.claude&&window.claude.use;inClaude=!!u;S
 function boot(data){
   window.claude?.hot?.snapshot?.(()=>st);
   demo();paintSrc();
+  if(data&&data.phase==='battle')data={...data,phase:'start'};
+  paintMine();
+  const inv=(()=>{try{return new URLSearchParams(location.search).get('battle')}catch(_){return null}})();
+  if(inv&&!(data&&data.phase&&data.phase!=='start')){openBattle(inv);return}
   if(data&&data.phase&&data.phase!=='start'){
     st={...st,...data};
     if(st.phase==='test'){screen('test');paintRit();tick();if(st.cur)show(st.cur);else next()}

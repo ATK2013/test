@@ -223,6 +223,9 @@ details.ri summary::-webkit-details-marker{display:none}
 .vsx{display:grid;place-items:center;font:800 18px/1 "Red Hat Display",sans-serif;color:var(--mute);padding-inline:4px}
 .gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px 2px}
 #bG{width:100%;height:92px;display:block;overflow:visible}
+.stk{margin:0 0 10px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute)}
+.stk b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stk .up{color:#0f7b4a}.stk .dn{color:var(--acc)}
 .bpanel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);display:grid;gap:18px}
 .bpanel h2{font-size:clamp(22px,2.6vw,26px)}
 .bpanel>p{margin:0;color:var(--mute)}
@@ -367,7 +370,7 @@ details.ri summary::-webkit-details-marker{display:none}
     <div class="wrap">
       <div>
         <h2>Battle a friend</h2>
-        <p>One question, head to head, on two devices. Each of you sees the other's RIT. Answer correctly, and faster if you both get it right, to win RIT from your opponent. Your score starts from your last test in that subject.</p>
+        <p>One question, head to head, on two devices. Each of you sees the other's RIT. Answer correctly, and faster if you both get it right, to win RIT from your opponent. Like a chess rating, beating a higher-rated player earns more and losing to a lower-rated one costs more, and the question is set at the higher player's level. Your score starts from your last test in that subject.</p>
       </div>
       <div class="mss" id="myScores"></div>
       <button class="bgo" id="battleStart" type="button">Start a battle</button>
@@ -421,7 +424,7 @@ details.ri summary::-webkit-details-marker{display:none}
       <div class="vsx" aria-hidden="true">VS</div>
       <div class="pl op"><span class="pn" id="bOpN">No opponent yet</span><div class="pr"><em id="bOpD"></em><b id="bOpR">—</b></div><span class="ps" id="bOpS"></span></div>
     </div>
-    <div class="gcard"><svg id="bG" role="img" aria-label="Both players' RIT scores"></svg></div>
+    <div class="gcard"><svg id="bG" role="img" aria-label="Both players' RIT scores"></svg><p class="stk" id="bStk" hidden></p></div>
 
     <div class="bpanel" id="bLobby">
       <div class="bset">
@@ -1048,9 +1051,16 @@ function loadPeer(){
 const CA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const mkCode=()=>Array.from({length:5},()=>CA[Math.floor(Math.random()*CA.length)]).join('');
 const pid=c=>'testly-battle-'+c.toLowerCase();
-const K=6;
+/* Chess-style rating: expected score E from the gap; the winner gains K*(1-E), the loser loses the same.
+   On the RIT scale a 20-point gap plays the part of 400 Elo points (10-to-1 odds). */
+const K=12,ESCALE=20;
+const expect=(a,b)=>1/(1+Math.pow(10,(b-a)/ESCALE));
 const clampR=x=>clamp(Math.round(x),100,350);
-const rDelta=(w,l)=>Math.max(1,Math.round(K*(1-1/(1+Math.exp(-(w-l)/10)))));
+const rDelta=(w,l)=>Math.max(1,Math.round(K*(1-expect(w,l))));
+function stakes(){
+  const s=B.subj,a=myR(s),b=B.op?B.op.rit[s]:null;
+  return a==null||b==null?null:{win:rDelta(a,b),lose:rDelta(b,a),q:Math.max(a,b),a,b};
+}
 let B={tok:0,stage:'idle',host:false,peer:null,conn:null,code:'',subj:'math',op:null,round:0,item:null,secs:60,t0:0,mine:null,theirs:null,res:null,seen:new Set(),timer:0,fb:0,jt:0,dl:null,pre:''};
 const bName=()=>(RT.name||'').trim().slice(0,24)||'Player';
 const opName=()=>B.op?B.op.name:'Your opponent';
@@ -1188,7 +1198,7 @@ function battleItem(subj,tgt){
 function hostNext(){
   if(!B.host||!(B.conn&&B.conn.open)||!(B.stage==='lobby'||B.stage==='res'))return;
   const a=myR(B.subj),b=B.op&&B.op.rit[B.subj];if(a==null||b==null)return;
-  const it=battleItem(B.subj,(a+b)/2+R(-3,3)),secs=it.passage?120:60;
+  const it=battleItem(B.subj,Math.max(a,b)),secs=it.passage?120:60;
   B.round++;
   send({t:'q',round:B.round,subj:B.subj,secs,item:{stem:it.stem,choices:it.choices,ans:it.ans,passage:it.passage||null,ex:it.ex||'',strand:it.strand,skill:it.skill||'',b:it.b}});
   startRound(B.round,it,secs);
@@ -1252,7 +1262,7 @@ function applyResult(v){
   }
   if(B.op&&v.theirNew!=null)B.op.rit[s]=v.theirNew;
   B.dl={me:m0!=null&&v.myNew!=null?v.myNew-m0:0,them:t0!=null&&v.theirNew!=null?v.theirNew-t0:0};
-  v.subj=s;B.res=v;B.stage='res';
+  v.subj=s;v.me0=m0;v.them0=t0;B.res=v;B.stage='res';
   paintBattle();
 }
 const secTxt=ms=>ms==null?'':(ms/1000).toFixed(1)+' s';
@@ -1268,6 +1278,11 @@ function paintRes(){
   else if(v.win==='them'){head=`${n} wins`;sub=`−${v.delta} RIT · your ${sname(s)} RIT is now ${myR(s)}`}
   else{head='Draw';sub=(mok&&tok?'You both answered correctly in the same time.':'Neither of you answered correctly.')+' No change to either score.'}
   if(v.win&&mok&&tok)sub=(v.win==='me'?'You were faster. ':`${n} was faster. `)+sub;
+  const r0=v.me0,t0=v.them0;
+  if(v.win&&r0!=null&&t0!=null&&r0!==t0){
+    const up=v.win==='me'?r0<t0:t0<r0;
+    if(up)sub=(v.win==='me'?`Upset! You beat a higher-rated player, so you gained more. `:`Upset: you lost to a lower-rated player, so you lost more. `)+sub;
+  }
   const ctl=B.host?`<button type="button" class="pri" data-act="next"${canStart()?'':' disabled'}>Next question</button><button type="button" data-act="lobby">Change subject</button>`:`<span>Waiting for ${esc(n)} to start the next question.</span>`;
   $('#bRes').innerHTML=`<div class="bh"><b>${esc(head)}</b><span>${esc(sub)}</span></div><div class="who"><div><b>You</b>${esc(pickTxt(v.me,it))}</div><div><b>${esc(n)}</b>${esc(pickTxt(v.them,it))}</div></div>${it.ex?`<p class="ex">${esc(it.ex)}</p>`:''}<div class="brow">${ctl}</div>`;
   document.querySelectorAll('#bQb .opt').forEach(b=>{
@@ -1310,7 +1325,7 @@ function paintBattle(){
     h=`<div class="bopt"><p>Send this code to your friend. They open Testly, choose <b>Battle a friend</b> and enter it.</p><div class="code" id="bCode">${esc(B.code)}</div><div class="brow"><button type="button" class="btn2" data-act="copy">Copy code</button>${link?'<button type="button" class="btn2" data-act="link">Copy invite link</button>':''}<button type="button" class="btn2" data-act="cancel">Cancel</button></div><p class="bstat">Waiting for your friend to join…</p></div>`;
   }else if(stg==='lobby'){
     const need=needMsg();
-    h=`<div class="bopt"><h3>${esc(n)} joined</h3><p>${B.host?`Choose a subject, then start. You'll both get the same question, matched to your two scores.`:`${esc(n)} chooses the subject and starts the question. You'll both get the same one.`}</p>${need?`<p class="need">${esc(need)}</p>`:''}<div class="brow">${B.host?`<button type="button" class="bgo" data-act="next"${canStart()?'':' disabled'}>Start question</button>`:''}${myR(B.subj)==null?'<button type="button" class="btn2" data-act="test">Take a test</button>':''}</div>${!B.host&&!need?`<p class="bstat">Waiting for ${esc(n)} to start.</p>`:''}</div>`;
+    h=`<div class="bopt"><h3>${esc(n)} joined</h3><p>${B.host?`Choose a subject, then start. You'll both get the same question, set at the higher player's RIT.`:`${esc(n)} chooses the subject and starts the question. You'll both get the same one.`}</p>${need?`<p class="need">${esc(need)}</p>`:''}<div class="brow">${B.host?`<button type="button" class="bgo" data-act="next"${canStart()?'':' disabled'}>Start question</button>`:''}${myR(B.subj)==null?'<button type="button" class="btn2" data-act="test">Take a test</button>':''}</div>${!B.host&&!need?`<p class="bstat">Waiting for ${esc(n)} to start.</p>`:''}</div>`;
   }
   if(d._h!==h){d.innerHTML=h;d._h=h}
 }
@@ -1324,6 +1339,12 @@ function paintVs(){
   $('#bOpS').textContent=op?(or==null?`No ${sname(s)} test yet`:`${SUBJ[s].name} RIT`):'';
   const dt=(el,x)=>{el.textContent=x?(x>0?'+':'−')+Math.abs(x):'';el.className=x>0?'up':x<0?'dn':''};
   dt($('#bMeD'),dl?dl.me:0);dt($('#bOpD'),dl?dl.them:0);
+  const k=stakes(),e=$('#bStk');
+  e.hidden=!k||B.stage==='res';
+  if(k){
+    const gap=Math.abs(k.a-k.b),who=k.a>k.b?'your':`${esc(opName())}'s`;
+    e.innerHTML=`<span>Win: <b class="up">+${k.win} RIT</b></span><span>Lose: <b class="dn">−${k.lose} RIT</b></span><span>Question difficulty: <b>${k.q}</b>${gap?` (${who} score, the higher one)`:''}</span>`;
+  }
   paintDuel();
 }
 function paintDuel(){

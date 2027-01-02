@@ -370,7 +370,7 @@ details.ri summary::-webkit-details-marker{display:none}
     <div class="wrap">
       <div>
         <h2>Battle a friend</h2>
-        <p>One question, head to head, on two devices. Each of you sees the other's RIT. Answer correctly, and faster if you both get it right, to win RIT from your opponent. Like a chess rating, beating a higher-rated player earns more and losing to a lower-rated one costs more, and the question is set at the higher player's level. Your score starts from your last test in that subject.</p>
+        <p>One question, head to head, on two devices. Each of you sees the other's RIT. Answer correctly, and faster if you both get it right, to win RIT from your opponent. Like a chess rating, beating a higher-rated player earns more and losing to a lower-rated one costs more. A draw moves the two scores toward each other, and the question is set at the higher player's level. Your score starts from your last test in that subject.</p>
       </div>
       <div class="mss" id="myScores"></div>
       <button class="bgo" id="battleStart" type="button">Start a battle</button>
@@ -1057,9 +1057,11 @@ const K=12,ESCALE=20;
 const expect=(a,b)=>1/(1+Math.pow(10,(b-a)/ESCALE));
 const clampR=x=>clamp(Math.round(x),100,350);
 const rDelta=(w,l)=>Math.max(1,Math.round(K*(1-expect(w,l))));
+/* A draw counts as half a win, as in chess: the lower-rated player gains what the higher-rated one loses. */
+const dDelta=(a,b)=>Math.round(K*(0.5-expect(a,b)));
 function stakes(){
   const s=B.subj,a=myR(s),b=B.op?B.op.rit[s]:null;
-  return a==null||b==null?null:{win:rDelta(a,b),lose:rDelta(b,a),q:Math.max(a,b),a,b};
+  return a==null||b==null?null:{win:rDelta(a,b),lose:rDelta(b,a),draw:dDelta(a,b),q:Math.max(a,b),a,b};
 }
 let B={tok:0,stage:'idle',host:false,peer:null,conn:null,code:'',subj:'math',op:null,round:0,item:null,secs:60,t0:0,mine:null,theirs:null,res:null,seen:new Set(),timer:0,fb:0,jt:0,dl:null,pre:''};
 const bName=()=>(RT.name||'').trim().slice(0,24)||'Player';
@@ -1251,6 +1253,7 @@ function resolve(force){
   if(hok&&!gok)win='h';else if(gok&&!hok)win='g';else if(hok&&gok&&h.ms!=null&&g.ms!=null&&h.ms!==g.ms)win=h.ms<g.ms?'h':'g';
   const h0=myR(B.subj),g0=B.op.rit[B.subj];let d=0,hr=h0,gr=g0;
   if(win){d=win==='h'?rDelta(h0,g0):rDelta(g0,h0);hr=clampR(h0+(win==='h'?d:-d));gr=clampR(g0+(win==='g'?d:-d))}
+  else{const x=dDelta(h0,g0);d=Math.abs(x);hr=clampR(h0+x);gr=clampR(g0-x)}
   send({t:'r',round:B.round,res:{h,g,win,delta:d,hr,gr}});
   applyResult({me:h,them:g,win:win?(win==='h'?'me':'them'):null,delta:d,myNew:hr,theirNew:gr});
 }
@@ -1276,7 +1279,11 @@ function paintRes(){
   let head,sub;
   if(v.win==='me'){head='You win!';sub=`+${v.delta} RIT · your ${sname(s)} RIT is now ${myR(s)}`}
   else if(v.win==='them'){head=`${n} wins`;sub=`−${v.delta} RIT · your ${sname(s)} RIT is now ${myR(s)}`}
-  else{head='Draw';sub=(mok&&tok?'You both answered correctly in the same time.':'Neither of you answered correctly.')+' No change to either score.'}
+  else{
+    const dm=B.dl?B.dl.me:0;head='Draw';
+    sub=(mok&&tok?'You both answered correctly in the same time.':'Neither of you answered correctly.')+' '+
+      (dm?`As in chess, a draw moves the scores toward each other: ${dm>0?`+${dm}`:`−${-dm}`} RIT, because ${n} is rated ${dm>0?'higher':'lower'}. Your ${sname(s)} RIT is now ${myR(s)}.`:'Your scores are level, so neither changes.');
+  }
   if(v.win&&mok&&tok)sub=(v.win==='me'?'You were faster. ':`${n} was faster. `)+sub;
   const r0=v.me0,t0=v.them0;
   if(v.win&&r0!=null&&t0!=null&&r0!==t0){
@@ -1343,7 +1350,7 @@ function paintVs(){
   e.hidden=!k||B.stage==='res';
   if(k){
     const gap=Math.abs(k.a-k.b),who=k.a>k.b?'your':`${esc(opName())}'s`;
-    e.innerHTML=`<span>Win: <b class="up">+${k.win} RIT</b></span><span>Lose: <b class="dn">−${k.lose} RIT</b></span><span>Question difficulty: <b>${k.q}</b>${gap?` (${who} score, the higher one)`:''}</span>`;
+    e.innerHTML=`<span>Win: <b class="up">+${k.win} RIT</b></span><span>Lose: <b class="dn">−${k.lose} RIT</b></span><span>Draw: <b class="${k.draw>0?'up':k.draw<0?'dn':''}">${k.draw>0?'+':k.draw<0?'−':'±'}${Math.abs(k.draw)} RIT</b></span><span>Question difficulty: <b>${k.q}</b>${gap?` (${who} score, the higher one)`:''}</span>`;
   }
   paintDuel();
 }
